@@ -1,0 +1,19 @@
+new entry "TT_PORTRAIT_Helmet"
+type "Armor"
+using "ARM_Hat"
+data "RootTemplate" "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70001"
+
+new entry "TT_PORTRAIT_Breast"
+type "Armor"
+using "ARM_Robe_Body"
+data "RootTemplate" "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70002"
+
+new entry "TT_PORTRAIT_Cloak"
+type "Armor"
+using "ARM_Cloak"
+data "RootTemplate" "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70003"
+
+new entry "TT_PORTRAIT_Gloves"
+type "Armor"
+using "ARM_Gloves_Leather"
+data "RootTemplate" "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70004"

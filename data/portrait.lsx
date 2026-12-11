@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<save>
+	<version major="4" minor="0" revision="9" build="331" />
+	<region id="Templates">
+		<node id="Templates">
+			<children>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="3f6b0c52-8d1e-4a77-b2c9-61e0d4a70001" />
+					<attribute id="Name" type="LSString" value="TT_Portrait_Helmet_TT" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="0466c509-9947-441a-ad51-85ad4f407f38" />
+					<attribute id="Stats" type="FixedString" value="TT_PORTRAIT_Helmet" />
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="3f6b0c52-8d1e-4a77-b2c9-61e0d4a70002" />
+					<attribute id="Name" type="LSString" value="TT_Portrait_Breast_TT" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="0d6cf147-e47a-481e-9ed7-a2d85e358d2c" />
+					<attribute id="Stats" type="FixedString" value="TT_PORTRAIT_Breast" />
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="3f6b0c52-8d1e-4a77-b2c9-61e0d4a70003" />
+					<attribute id="Name" type="LSString" value="TT_Portrait_Cloak_TT" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="58c9bc94-b0ac-4ab9-a005-28cc445186f8" />
+					<attribute id="Stats" type="FixedString" value="TT_PORTRAIT_Cloak" />
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="3f6b0c52-8d1e-4a77-b2c9-61e0d4a70004" />
+					<attribute id="Name" type="LSString" value="TT_Portrait_Gloves_TT" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="029840f8-65a4-4cc7-988d-d52f76b92f56" />
+					<attribute id="Stats" type="FixedString" value="TT_PORTRAIT_Gloves" />
+				</node>
+			</children>
+		</node>
+	</region>
+</save>

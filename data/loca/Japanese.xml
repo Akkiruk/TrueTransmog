@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h083e7414g077bg4e9cg92e7g45fee243cb91" version="1">トランスモグ: 見た目をコピー</content>
+  <content contentuid="h73e24943g73d9g4f02g9a12g365c486ac8b1" version="1">近くの装備（防具、武器、盾、楽器）を対象にします。そのスロットに着けているアイテムがその見た目になり、能力値や名前などはまったく変わりません。対象は消費されません。バッグから装備を地面に置けば、その見た目を使えます。</content>
+  <content contentuid="h8eb701ddgfd58g41b1g91cdg4cd67cd7a7ff" version="1">ワードローブ</content>
+  <content contentuid="h66cb01eag9cf6g4cc4g84bfgf1b723addf66" version="1">ワードローブを開きます。スロットを選び、見た目・染料・エフェクトをクリックすると、着ている装備（武器も含む）に適用されます。装備の能力値や名前などはそのままで、染料も消費されません。「元の見た目に戻す」で元に戻ります。無料、戦闘外のみ。</content>
+</contentList>

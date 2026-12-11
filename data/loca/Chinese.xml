@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h083e7414g077bg4e9cg92e7g45fee243cb91" version="1">幻化：复制外观</content>
+  <content contentuid="h73e24943g73d9g4f02g9a12g365c486ac8b1" version="1">选择附近的一件装备：护甲、武器、盾牌或乐器。你那个栏位上穿着的物品会换成它的外观，其他完全不变：属性、名字都一样。目标不会被消耗。想用背包里某件的外观，先把它丢到地上。</content>
+  <content contentuid="h8eb701ddgfd58g41b1g91cdg4cd67cd7a7ff" version="1">衣橱</content>
+  <content contentuid="h66cb01eag9cf6g4cc4g84bfgf1b723addf66" version="1">打开你的衣橱。选一个栏位，点击任意外观、染料或效果，就会用到你身上的装备上，武器也可以。装备的属性、名字等都保持不变，也不会消耗染料。恢复会换回原本的外观。免费，非战斗时可用。</content>
+</contentList>

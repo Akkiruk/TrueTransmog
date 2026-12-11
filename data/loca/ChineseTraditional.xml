@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h083e7414g077bg4e9cg92e7g45fee243cb91" version="1">幻化：複製外觀</content>
+  <content contentuid="h73e24943g73d9g4f02g9a12g365c486ac8b1" version="1">選擇附近的一件裝備：護甲、武器、盾牌或樂器。你那個欄位上穿著的物品會換成它的外觀，其他完全不變：屬性、名稱都一樣。目標不會被消耗。想用背包裡某件的外觀，先把它丟到地上。</content>
+  <content contentuid="h8eb701ddgfd58g41b1g91cdg4cd67cd7a7ff" version="1">衣櫥</content>
+  <content contentuid="h66cb01eag9cf6g4cc4g84bfgf1b723addf66" version="1">開啟你的衣櫥。選一個欄位，點任一外觀、染料或效果，就會套用到你身上的裝備，武器也可以。裝備的屬性、名稱等都維持不變，也不會消耗染料。恢復會換回原本的外觀。免費，非戰鬥時可用。</content>
+</contentList>
