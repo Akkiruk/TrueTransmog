@@ -338,6 +338,7 @@ Lang.add("BrazilianPortuguese", {
     ["Tick one to hide how it looks, what it does stays. Counts for everyone. Shows the next time it goes on, so take the item off and on again, or reload."] = "Marque um pra esconder a aparência, o que ele faz continua. Vale pra todo mundo. Aparece na próxima vez que ele for aplicado, então tire o item e coloque de novo, ou recarregue.",
     ["Hide: %s"] = "Esconder: %s",
     ["summoned weapons only last a few turns, they can't change look"] = "armas invocadas só duram alguns turnos, a aparência delas não pode mudar",
+    ["torches and lanterns have to keep their own look"] = "tochas e lanternas precisam manter a própria aparência",
     ["%s is on it right now, change the look once it wears off"] = "%s está nele agora, mude a aparência quando passar",
     ["that's a spell's weapon, it's see-through without the spell"] = "é a arma de uma magia, fica transparente sem a magia",
 })

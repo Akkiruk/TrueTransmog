@@ -345,6 +345,7 @@ Lang.add("ChineseTraditional", {
     ["Tick one to hide how it looks, what it does stays. Counts for everyone. Shows the next time it goes on, so take the item off and on again, or reload."] = "勾選即可隱藏外觀，效果照舊。對所有人生效。下次生效時才會顯示，所以把物品卸下再裝上，或者重新讀檔。",
     ["Hide: %s"] = "隱藏：%s",
     ["summoned weapons only last a few turns, they can't change look"] = "召喚出的武器只能持續幾個回合，無法更改外觀",
+    ["torches and lanterns have to keep their own look"] = "火把和提燈必須保持自己的外觀",
     ["%s is on it right now, change the look once it wears off"] = "%s 正在它身上，等效果結束後再更改外觀",
     ["that's a spell's weapon, it's see-through without the spell"] = "那是法術召喚的武器，沒有法術就是透明的",
 })

@@ -339,6 +339,7 @@ Lang.add("Turkish", {
     ["Tick one to hide how it looks, what it does stays. Counts for everyone. Shows the next time it goes on, so take the item off and on again, or reload."] = "Görünüşünü gizlemek için birini işaretle, etkisi kalır. Herkes için geçerli. Bir sonraki uygulanışında görünür, o yüzden eşyayı çıkarıp tekrar tak ya da yeniden yükle.",
     ["Hide: %s"] = "Gizle: %s",
     ["summoned weapons only last a few turns, they can't change look"] = "çağrılan silahlar sadece birkaç tur sürer, görünümleri değiştirilemez",
+    ["torches and lanterns have to keep their own look"] = "meşaleler ve fenerler kendi görünümünü korumak zorunda",
     ["%s is on it right now, change the look once it wears off"] = "şu an üzerinde %s var, etkisi geçince görünümü değiştir",
     ["that's a spell's weapon, it's see-through without the spell"] = "bu bir büyünün silahı, büyü olmadan şeffaf görünür",
 })

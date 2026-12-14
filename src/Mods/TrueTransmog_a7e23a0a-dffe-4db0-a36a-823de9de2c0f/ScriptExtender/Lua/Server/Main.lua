@@ -82,7 +82,8 @@ function tidyHands(party)
 end
 
 -- Before 1.4.15 a spell weapon could end up as a copy that never goes away, and Keep my look
--- could put a spell weapon's see-through look on a real weapon. Clear both up.
+-- could put a spell weapon's see-through look on a real weapon. Clear both up, and torches
+-- that got a look before 1.4.19.
 function tidyConjured(party)
     for _, g in ipairs(Ext.Vars.GetEntitiesWithVariable("TrueTransmog") or {}) do
         local e = Ext.Entity.Get(g)
@@ -91,7 +92,7 @@ function tidyConjured(party)
         if v and not e.IsSummon and Make.conjuredLook(v.orig) then
             Ext.Utils.Print("[TrueTransmog] removing a leftover copy of a spell weapon: " .. g)
             Make.delete(g)
-        elseif v and owner and not v.preview and not v.cosmetic and v.look ~= v.orig and Make.conjuredLook(v.look)
+        elseif v and owner and not v.preview and not v.cosmetic and v.look ~= v.orig and (Make.conjuredLook(v.look) or Make.light(g))
             and Ext.Template.GetTemplate(v.orig or "") then
             local slot = Osi.IsEquipped(g) == 1 and Make.wornSlot(owner, g)
             if slot then
@@ -291,7 +292,7 @@ function RestoreNow(caster, slot, done, fail)
     local v = worn and Ext.Entity.Get(worn).Vars.TrueTransmog
     local why = busy(caster)
     if not why and v and v.preview then why = LC(caster, "still trying something on there") end
-    if not why and worn then why = Make.held(worn, caster) end
+    if not why and worn then why = Make.held(worn, caster, true) end
     -- a cosmetic piece has nothing under it, restoring takes it off
     if not why and v and v.cosmetic then
         Osi.Unequip(caster, worn)

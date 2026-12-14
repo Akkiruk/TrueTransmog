@@ -345,6 +345,7 @@ Lang.add("Ukrainian", {
     ["Tick one to hide how it looks, what it does stays. Counts for everyone. Shows the next time it goes on, so take the item off and on again, or reload."] = "Познач, щоб сховати, як це виглядає, дія лишається. Працює для всіх. Спрацює наступного разу, коли накладеться, тож зніми предмет і вдягни знову або перезавантаж.",
     ["Hide: %s"] = "Сховати: %s",
     ["summoned weapons only last a few turns, they can't change look"] = "призвана зброя тримається лише кілька ходів, її вигляд не змінюється",
+    ["torches and lanterns have to keep their own look"] = "смолоскипи та ліхтарі мають зберігати свій вигляд",
     ["%s is on it right now, change the look once it wears off"] = "на ньому зараз %s, змініть вигляд, коли ефект мине",
     ["that's a spell's weapon, it's see-through without the spell"] = "це зброя закляття, без закляття вона прозора",
 })

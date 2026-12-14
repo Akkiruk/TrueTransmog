@@ -35,9 +35,10 @@ function Outfits.load(chars)
     end
 end
 
--- old: what was kept before. A spell weapon in hand keeps that instead of its own look
+-- old: what was kept before. A spell weapon or a torch in hand keeps that instead of its own look
 local function snapshot(c, old)
     local out = {}
+    local lit = Make.lightOut(c)
     for _, slot in ipairs(SLOTS) do
         local g = uid(Osi.GetEquippedItem(c, slot))
         local e = g and Ext.Entity.Get(g)
@@ -48,7 +49,7 @@ local function snapshot(c, old)
             e = g and Ext.Entity.Get(g)
             v = e and e.Vars.TrueTransmog
         end
-        if e and Make.conjured(g) then
+        if lit and slot:find("^Melee") or e and Make.conjured(g) then
             out[slot] = old and old[slot]
         elseif e then
             out[slot] = { look = Make.look(g), dye = Make.dyeOf(g), fx = Fx.of(g) or false, cosmetic = v and v.cosmetic or nil }
@@ -76,6 +77,7 @@ local function fit(c, slot, want)
         if want.cosmetic and COSMETIC[slot] then Apply(c, slot, want.look, want.dye, rest, failed) end
         return
     end
+    if Make.light(worn) then return end
     if Make.look(worn) == want.look then return rest(worn) end
     -- a story item that has to stay itself still takes the colour
     if Story.why(worn, c) then return rest(worn) end
@@ -319,7 +321,7 @@ Ext.Osiris.RegisterListener("Equipped", 2, "after", function(item, char)
     char = uid(char)
     if not char or not Outfits.keepers[char] then return end
     item = uid(item)
-    if not item or Make.isRecent(item) or Make.conjured(item) then return end
+    if not item or Make.isRecent(item) or Make.conjured(item) or Make.light(item) then return end
     if not SLOT_NAMES[Make.slot(item) or ""] then return end
     -- swaps come in as an unequip and an equip, let both land
     Ext.Timer.WaitFor(300, function()
@@ -352,6 +354,8 @@ end)
 -- Only the kept look though, a piece someone styled differently by hand stays that way.
 local offhand = { ["Melee Main Weapon"] = "Melee Offhand Weapon", ["Ranged Main Weapon"] = "Ranged Offhand Weapon" }
 local leftover = {}
+-- weapons the torch button put away, it wants that same one back
+local putAway = {}
 
 local function keptOn(char, item)
     local e = Ext.Entity.Get(item)
@@ -374,6 +378,11 @@ local function giveBack(char, item)
         if not iv or not who or Osi.IsEquipped(item) == 1 or Make.isRecent(item) or not Ext.Template.GetTemplate(iv.orig or "") then
             return release()
         end
+        if Make.lightOut(char) then
+            putAway[char] = putAway[char] or {}
+            putAway[char][item] = true
+            return release()
+        end
         if want.fx and Fx.of(item) == want.fx then Fx.set(item, nil) end
         Make.add({ stats = Make.stats(item), look = iv.orig, orig = iv.orig, tpl = iv.orig, text = iv.text, plain = true,
             dye = Make.dyeOf(item), ware = Make.isWare(item), dest = who, replace = { item },
@@ -385,6 +394,17 @@ Ext.Osiris.RegisterListener("Unequipped", 2, "after", function(item, char)
     char = uid(char)
     item = uid(item)
     if not char or not item or not Outfits.keepers[char] or Make.isRecent(item) then return end
+    if putAway[char] and Make.light(item) then
+        -- whatever didn't go back in hand came off for good
+        local list = putAway[char]
+        putAway[char] = nil
+        Ext.Timer.WaitFor(1000, function()
+            for g in pairs(list) do
+                if Ext.Entity.Get(g) and Osi.IsEquipped(g) ~= 1 and keptOn(char, g) then giveBack(char, g) end
+            end
+        end)
+        return
+    end
     -- our own swaps delete the old piece right after, wait them out
     Ext.Timer.WaitFor(500, function()
         if not Ext.Entity.Get(item) or Osi.IsEquipped(item) == 1 or not keptOn(char, item) then return end

@@ -345,6 +345,7 @@ Lang.add("Japanese", {
     ["Tick one to hide how it looks, what it does stays. Counts for everyone. Shows the next time it goes on, so take the item off and on again, or reload."] = "チェックすると見た目だけ消えます。効果はそのまま。全員に反映されます。次にかかった時から反映されるので、アイテムを外して付け直すか、ロードし直してください。",
     ["Hide: %s"] = "隠す：%s",
     ["summoned weapons only last a few turns, they can't change look"] = "召喚した武器は数ターンしか持たないため、見た目は変えられません",
+    ["torches and lanterns have to keep their own look"] = "松明とランタンは元の見た目のままにする必要があります",
     ["%s is on it right now, change the look once it wears off"] = "今は%sがかかっています。効果が切れてから見た目を変えてください",
     ["that's a spell's weapon, it's see-through without the spell"] = "呪文で作られた武器です。呪文なしでは透明になります",
 })

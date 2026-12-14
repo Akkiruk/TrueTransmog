@@ -199,9 +199,24 @@ function Make.conjured(item)
     return e.IsSummon ~= nil or Make.conjuredLook(v and v.orig or Make.tpl(item))
 end
 
+-- The torch button swaps two exact items, the light and the weapon that was in hand. Give it a
+-- copy of either and the button stops working with the light stuck in your hand.
+function Make.light(item)
+    local st = item and Ext.Stats.Get(Make.stats(item) or "")
+    if not st or st.ModifierList ~= "Weapon" then return false end
+    for _, p in ipairs(st["Weapon Properties"] or {}) do if p == "Torch" then return true end end
+    return false
+end
+
+function Make.lightOut(c)
+    return Make.light(uid(Osi.GetEquippedItem(c, "Melee Main Weapon"))) or Make.light(uid(Osi.GetEquippedItem(c, "Melee Offhand Weapon")))
+end
+
 -- Why this item can't be swapped for a copy right now. Besides spell weapons, a spell sitting on
 -- it for a while (Magic Weapon, a coating) belongs to that one item, a copy would cut it loose.
-function Make.held(item, c)
+-- restoring: it's going back to its own look, lights can always do that
+function Make.held(item, c, restoring)
+    if not restoring and Make.light(item) then return LC(c, "torches and lanterns have to keep their own look") end
     if Make.conjured(item) then return LC(c, "summoned weapons only last a few turns, they can't change look") end
     local e = Ext.Entity.Get(item)
     for _, s in ipairs(e and e.ServerItem and e.ServerItem.StatusManager.Statuses or {}) do
@@ -481,7 +496,7 @@ function Make.add(job)
     -- the last word, whatever path a change came from
     if not job.preview and not job.cosmetic then
         for _, g in ipairs(job.replace or {}) do
-            local why = Make.held(g, job.equip or job.dest)
+            local why = Make.held(g, job.equip or job.dest, job.plain)
             if why then
                 if job.fail then job.fail(why) end
                 return
