@@ -1334,8 +1334,10 @@ local function build()
     W.win:SetSize({ math.max(760, vp[1] * 0.36 * wide), math.max(640, vp[2] * 0.75) }, "Always")
 
     local tabs = W.win:AddTabBar("modes")
+    ui.tabs = {}
     for _, m in ipairs({ { "looks", L("Looks") }, { "dyes", L("Dyes") }, { "fx", L("Effects") }, { "outfits", L("Outfits") } }) do
         local tab = tabs:AddTabItem(m[2])
+        ui.tabs[m[1]] = tab
         tab.OnActivate = function()
             if W.mode == m[1] then return end
             W.sure = false
@@ -1369,6 +1371,12 @@ local function got(r)
     end
     status(r.error and L("Can't: %s", r.error) or W.done or "")
     W.done = nil
+    local want = W.want and W.outfit and W.outfit.slots[W.want]
+    if want and want.locked then
+        W.slot = nil
+        status(want.locked)
+    end
+    W.want = nil
     if W.win and W.win.Open then refresh() end
 end
 
@@ -1413,6 +1421,20 @@ local function show(char)
 end
 
 W.show = show
+
+-- straight to one piece, for the right-click menu
+function OpenWardrobe(char, slot)
+    flush()
+    W.slot, W.type, W.want = slot, nil, slot
+    show(char)
+    -- the outfits tab has no slots to show it in
+    if W.mode == "outfits" then
+        W.mode = "looks"
+        layout()
+        ui.tabs.looks.SetSelected = true
+        Ext.Timer.WaitFor(200, function() ui.tabs.looks.SetSelected = false end)
+    end
+end
 
 -- Escape closes the wardrobe, and the game doesn't also open its menu
 Ext.Events.KeyInput:Subscribe(function(e)
