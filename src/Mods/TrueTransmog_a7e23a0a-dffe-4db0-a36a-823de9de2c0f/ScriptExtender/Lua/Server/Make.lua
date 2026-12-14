@@ -350,6 +350,73 @@ function Make.scrub(item)
     for _, id in ipairs(drop) do Osi.RemoveStatus(item, id) end
 end
 
+-- Pact, hexblade and weapon bonds. The game keeps one per caster and takes it off the last
+-- weapon when a new one gets bound, but only if the bond knows its caster. Lights work the
+-- same way but a lamp can have one without anybody casting it.
+local function isBond(id)
+    local st = Ext.Stats.Get(id)
+    if not st or st.IsUnique ~= 1 then return false end
+    local class = false
+    for _, g in pairs(st.StatusGroups or {}) do
+        if tostring(g) == "SG_Light" then return false end
+        if tostring(g) == "SG_RemoveOnRespec" then class = true end
+    end
+    return class
+end
+
+local function casterOf(s)
+    local id = uid(s.CauseGUID)
+    return id and Ext.Entity.Get(id) and id or nil
+end
+
+-- can this character put that bond on a weapon themselves
+local function canBind(c, id)
+    local knows = {}
+    for _, s in ipairs(Ext.Entity.Get(c).SpellBook.Spells) do knows[s.Id.OriginatorPrototype] = true end
+    for _, name in ipairs(Ext.Stats.GetStats("SpellData")) do
+        local st = Ext.Stats.Get(name)
+        if knows[name] or knows[st.SpellContainerID] then
+            for _, f in pairs(st.SpellProperties or {}) do
+                for _, fn in pairs(f.Functors or {}) do
+                    if fn.TypeId == "ApplyEquipmentStatus" and fn.StatusId == id then return true end
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- Copies made before 1.4.16 lost the caster, so binding another weapon never freed them and
+-- they can't be dropped or sold. The one in hand goes back to its warlock, the rest let go.
+function Make.fixBonds(party)
+    local mine, lost, bound = {}, {}, {}
+    for _, c in ipairs(party) do mine[c] = true end
+    for _, e in ipairs(Ext.Entity.GetAllEntitiesWithComponent("Weapon")) do
+        for _, s in ipairs(e.ServerItem and e.ServerItem.StatusManager.Statuses or {}) do
+            if isBond(s.StatusId) then
+                local caster = uid(s.CauseGUID)
+                if caster then
+                    bound[caster .. s.StatusId] = true
+                elseif s.CurrentLifeTime == -1 then
+                    lost[#lost + 1] = { item = e.Uuid.EntityUuid, id = s.StatusId }
+                end
+            end
+        end
+    end
+    for _, l in ipairs(lost) do
+        local item, id = l.item, l.id
+        local owner = uid(Osi.GetInventoryOwner(item))
+        if (not owner or mine[owner] or Osi.IsCharacter(owner) ~= 1) and not Make.ownStatuses(item)[id] then
+            Ext.Utils.Print("[TrueTransmog] clearing a stuck " .. id .. " from " .. item)
+            Osi.RemoveStatus(item, id)
+            if mine[owner or ""] and Osi.IsEquipped(item) == 1 and not bound[owner .. id] and canBind(owner, id) then
+                bound[owner .. id] = true
+                Osi.ApplyStatus(item, id, -1, 1, owner)
+            end
+        end
+    end
+end
+
 -- statuses sitting on the item itself: coatings, Magic Weapon, effects from the wardrobe
 local function statuses(from, to)
     local e = Ext.Entity.Get(from)
@@ -358,9 +425,9 @@ local function statuses(from, to)
     local own, bad = Make.ownStatuses(to), v and not v.clean and Make.lookFx() or {}
     for _, s in ipairs(sm and sm.Statuses or {}) do
         local id = s.StatusId
-        if Osi.HasActiveStatus(to, id) ~= 1 and (own[id] or not bad[id]) then
-            -- whoever put it there stays its source: a pact bond checks its warlock through that
-            local by = s.Cause and s.Cause.Uuid and s.Cause.Uuid.EntityUuid
+        -- whoever put it there stays its source: a pact bond checks its warlock through that
+        local by = casterOf(s)
+        if Osi.HasActiveStatus(to, id) ~= 1 and (own[id] or not bad[id] and (by or not isBond(id))) then
             local life = Osi.GetStatusCurrentLifetime(from, id) or -1
             if by then Osi.ApplyStatus(to, id, life, 1, by) else Osi.ApplyStatus(to, id, life, 1) end
         end

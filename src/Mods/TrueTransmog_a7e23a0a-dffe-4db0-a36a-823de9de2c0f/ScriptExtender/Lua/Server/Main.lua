@@ -138,6 +138,8 @@ Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function(level, 
             if c and Osi.IsSummon(c) == 1 then grant(c) end
         end
         pcall(Looks.dump)
+        -- before anything gets copied again
+        Make.fixBonds(party)
         migrate()
         tidyConjured(party)
         tidyHands(party)
