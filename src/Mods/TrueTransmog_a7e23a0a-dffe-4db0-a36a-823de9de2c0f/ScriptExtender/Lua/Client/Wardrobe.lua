@@ -42,16 +42,30 @@ local ARMOUR = { "Helmet", "Breast", "Gloves", "Boots", "Cloak", "Underwear", "V
 local WEAPONS = { "Melee Main Weapon", "Melee Offhand Weapon", "Ranged Main Weapon", "Ranged Offhand Weapon", "MusicalInstrument" }
 local BODY_KINDS = { Helmet = true, Breast = true, Gloves = true, Boots = true, Cloak = true, Underwear = true }
 
--- bodies that wear another body's visuals when they have none of their own
-local FALLBACK = {
-    ["ad21d837-2db5-4e46-8393-7d875dd71287"] = "71180b76-5752-4a97-b71f-911a69197f58", -- elf f -> human f
-    ["7dd0aa66-5177-4f65-b7d7-187c02531b0b"] = "7d73f501-f65e-46af-a13b-2cacf3985d05", -- elf m -> human m
-    ["541473b3-0bf3-4e68-b1ab-d85894d96d3e"] = "71180b76-5752-4a97-b71f-911a69197f58", -- half-elf f
-    ["a0737289-ca84-4fde-bd52-25bae4fe8dea"] = "7d73f501-f65e-46af-a13b-2cacf3985d05", -- half-elf m
-    ["f625476d-29ec-4a6d-9086-42209af0cf6f"] = "e39505f7-f576-4e70-a99e-8e29cd381a11", -- strong tiefling m
-    ["a5789cd3-ecd6-411b-a53a-368b659bc04a"] = "47c0315c-7dc6-4862-b39b-8bf3a10f8b54", -- strong tiefling f
-    ["6326d417-315c-4605-964e-d0fad73d719b"] = "47c0315c-7dc6-4862-b39b-8bf3a10f8b54", -- Karlach
-}
+-- which body a race borrows visuals from when a piece has none for it. Read from the game's
+-- own list, races from mods bring theirs.
+local parents
+
+local function parentOf(body)
+    if not parents then
+        parents = {}
+        local function read(dir)
+            local s = Ext.IO.LoadFile("Mods/" .. dir .. "/EquipmentSettings/EquipmentRaces.lsx", "data") or ""
+            for node in s:gmatch('<node id="EquipmentRace">(.-)</node>') do
+                local id = node:match('id="Guid"[^>]-value="([^"]+)"')
+                local from = node:match('id="DefaultParent"[^>]-value="([^"]+)"')
+                if id then parents[id] = uid(from) end
+            end
+        end
+        read("Shared")
+        read("SharedDev")
+        for _, id in ipairs(Ext.Mod.GetLoadOrder()) do
+            local m = Ext.Mod.GetMod(id)
+            if m and not m.Info.Directory:find("^Shared") then read(m.Info.Directory) end
+        end
+    end
+    return parents[body]
+end
 
 local function nameOf(id)
     local n = names[id]
@@ -93,7 +107,7 @@ end
 local function metaOf(id)
     local m = meta[id]
     if m then return m end
-    m = { bodies = {} }
+    m = { bodies = {}, from = {} }
     local t = Ext.Template.GetTemplate(id)
     pcall(function() m.src = srcOf(t) end)
     pcall(function()
@@ -110,6 +124,7 @@ local function metaOf(id)
         end
     end)
     pcall(function() for k in pairs(t.Equipment.Visuals) do m.bodies[tostring(k)] = true end end)
+    pcall(function() for k, v in pairs(t.Equipment.ParentRace) do m.from[tostring(k)] = tostring(v) end end)
     if m.type == "" or m.type == "None" then m.type = nil end
     -- what it's held as, the stats of modded ones are often something else
     local st = Ext.Stats.Get(m.stats or "")
@@ -129,7 +144,13 @@ local function fitsBody(id)
     local b = W.outfit and W.outfit.body
     if not b then return true end
     local m = metaOf(id)
-    return m.bodies[b] or (FALLBACK[b] and m.bodies[FALLBACK[b]]) or false
+    -- Karlach goes through the strong tiefling to the strong human
+    for _ = 1, 4 do
+        if m.bodies[b] then return true end
+        b = uid(m.from[b]) or parentOf(b)
+        if not b then break end
+    end
+    return false
 end
 
 local MINE = "TrueTransmog/dyes.json"
@@ -199,6 +220,7 @@ local function send(ch, data)
     Ext.Timer.WaitFor(6000, function()
         if W.waiting then
             W.waiting = false
+            W.next = nil
             if W.edit and W.edit.sent then W.edit, Paint.busy = nil, nil end
             status("")
         end
@@ -226,6 +248,12 @@ local function wear(id)
     local cur = current()
     if not cur then return status(L("Nothing worn there to change.")) end
     if cur.locked then return status(cur.locked) end
+    -- still busy with the last one, this one goes right after it
+    if W.waiting then
+        W.next = { char = W.char, slot = W.slot, look = id }
+        return
+    end
+    W.wore = W.slot
     if W.tryOn then
         W.trying = true
         return send("Preview", { op = "look", char = W.char, slot = W.slot, look = id })
@@ -443,6 +471,7 @@ local function effect(id)
 end
 
 local function stopTrying()
+    W.next = nil
     if (W.outfit and W.outfit.preview) or W.dyeTry or W.trying then
         W.dyeTry, W.trying = false, false
         Net.Preview:SendToServer({ op = "stop", char = W.char })
@@ -1352,6 +1381,10 @@ local function build()
     layout()
 end
 
+local HIDDEN = { camp = N("It's on, but you can't see it while you're showing your camp clothes."),
+    armour = N("It's on, but you can't see it while you're showing your armour."),
+    helmet = N("It's on, but your helmet is set to hidden.") }
+
 local function got(r)
     if type(r) ~= "table" then return end
     W.waiting = false
@@ -1369,8 +1402,9 @@ local function got(r)
         -- it's drawn again when the dye lands, have another look after that
         Ext.Timer.WaitFor(800, function() if W.win and W.win.Open and ui.colors then fillColors() end end)
     end
-    status(r.error and L("Can't: %s", r.error) or W.done or "")
-    W.done = nil
+    local hid = W.wore and W.outfit and W.outfit.hidden and W.outfit.hidden[W.wore]
+    status(r.error and L("Can't: %s", r.error) or W.done or hid and L(HIDDEN[hid]) or "")
+    W.done, W.wore = nil, nil
     local want = W.want and W.outfit and W.outfit.slots[W.want]
     if want and want.locked then
         W.slot = nil
@@ -1378,6 +1412,9 @@ local function got(r)
     end
     W.want = nil
     if W.win and W.win.Open then refresh() end
+    local n = W.next
+    W.next = nil
+    if n and n.char == W.char and n.slot == W.slot then wear(n.look) end
 end
 
 Net.Wardrobe:SetHandler(got)

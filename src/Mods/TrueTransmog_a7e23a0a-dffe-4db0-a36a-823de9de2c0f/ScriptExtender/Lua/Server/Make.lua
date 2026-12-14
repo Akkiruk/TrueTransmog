@@ -5,12 +5,13 @@
 Make = { queue = {}, recent = {}, temp = {} }
 
 -- One change at a time per character. Equipping takes a few frames and two changes at once
--- could both grab the same piece. fn gets a function to call when it's really done.
+-- could both grab the same piece. fn gets a function to call when it's really done, oops
+-- gets called if it broke, or the window would wait for an answer that never comes.
 local waiting, running = {}, {}
 
 local function nextUp(c)
     if running[c] or not waiting[c] or #waiting[c] == 0 then return end
-    local fn = table.remove(waiting[c], 1)
+    local fn, oops = table.unpack(table.remove(waiting[c], 1))
     local me = {}
     running[c] = me
     local function release()
@@ -24,12 +25,13 @@ local function nextUp(c)
     if not ok then
         Ext.Utils.PrintWarning("[TrueTransmog] " .. tostring(err))
         release()
+        if oops then oops(LC(c, "something went wrong, check the SE console")) end
     end
 end
 
-function Lock(c, fn)
+function Lock(c, fn, oops)
     waiting[c] = waiting[c] or {}
-    table.insert(waiting[c], fn)
+    table.insert(waiting[c], { fn, oops })
     nextUp(c)
 end
 

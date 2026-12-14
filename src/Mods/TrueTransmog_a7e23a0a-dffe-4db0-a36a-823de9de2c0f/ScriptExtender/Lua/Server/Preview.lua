@@ -1,10 +1,24 @@
 -- Trying a look on before keeping it. The real piece goes to the bag and a stand-in with
 -- plain stats (no AC, no boosts) wears the look, so a preview never gives or costs anything.
 -- Dye previews just dye the real piece and put the old colour back after.
-Preview = { cur = {}, dyes = {} }
+-- away: real pieces waiting in the bag, Keep my look would swap them for a plain copy
+Preview = { cur = {}, dyes = {}, away = {} }
 
 -- stand-in stats for slots that have no cosmetic stats in Main
 local STAND_IN = { Melee = "WPN_Dagger", Ranged = "WPN_Shortbow", Shield = "ARM_Shield", Instrument = "ARM_Instrument_Flute" }
+
+-- armour and weapons don't show in camp clothes, camp clothes don't show in armour
+local SET = { VanityBody = 1, VanityBoots = 1 }
+for _, s in ipairs({ "Helmet", "Breast", "Gloves", "Boots", "Cloak", "Melee Main Weapon", "Melee Offhand Weapon",
+    "Ranged Main Weapon", "Ranged Offhand Weapon" }) do SET[s] = 0 end
+
+-- why a look on that slot can't be seen right now
+function Preview.hidden(c, slot)
+    local set = Osi.GetArmourSet(c)
+    if SET[slot] and SET[slot] ~= set then return set == 1 and "camp" or "armour" end
+    local pd = Ext.Entity.Get(c).ServerCharacter.PlayerData
+    if slot == "Helmet" and pd and pd.HelmetOption == 0 then return "helmet" end
+end
 
 local function standIn(slot, kind)
     return STAND_IN[kind] or COSMETIC[slot]
@@ -23,7 +37,17 @@ function Preview.putBack(c, real, slot, done, tries)
     tries = tries or 0
     local function finish()
         local e = real and Ext.Entity.Get(real)
-        if e then e.Vars.TrueTransmog_Put = nil end
+        if real then Preview.away[real] = nil end
+        if e then
+            e.Vars.TrueTransmog_Put = nil
+            local v = e.Vars.TrueTransmog
+            if v and v.cosmetic then
+                if Osi.IsEquipped(real) == 1 then Make.temp[real] = true else Make.delete(real) end
+            elseif Osi.IsEquipped(real) ~= 1 then
+                -- it came off for good after all
+                Outfits.giveBack(c, real)
+            end
+        end
         if done then done() end
     end
     if not real or not Ext.Entity.Get(real) or Osi.IsEquipped(real) == 1 or tries >= 8 then return finish() end
@@ -58,15 +82,16 @@ function Preview.stopNow(c, done)
     local p = Preview.cur[c]
     if not p then return done() end
     Preview.cur[c] = nil
+    if p.set then Osi.SetArmourSet(c, p.set) end
     if p.item and Ext.Entity.Get(p.item) then return Preview.drop(c, p.item, p.slot, p.real, done) end
     Preview.putBack(c, p.real, p.slot, done)
 end
 
 -- anything that changes gear goes through here, so it never works on a stand-in
-function Preview.first(c, fn)
+function Preview.first(c, fn, oops)
     Lock(c, function(release)
         Preview.stopNow(c, function() fn(release) end)
-    end)
+    end, oops)
 end
 
 function Preview.stop(c, after)
@@ -88,7 +113,7 @@ local function lookNow(c, slot, look, done, fail)
         return Preview.drop(c, worn, slot, nil, function() fail(LC(c, "your own gear is back on, try again")) end)
     end
     local real = worn
-    if p then real = p.real end
+    if p then real = p.real and Ext.Entity.Get(p.real) and p.real or nil end
     local story = real and Story.why(real, c)
     if story then return fail(story) end
     if not real and not COSMETIC[slot] then return fail(LC(c, "nothing equipped there")) end
@@ -107,6 +132,12 @@ local function lookNow(c, slot, look, done, fail)
     end
     local tpl = Make.build(look)
     if not tpl then return fail(LC(c, "that look is tied to a quest")) end
+    local set = p and p.set
+    if not p and SET[slot] and Osi.GetArmourSet(c) ~= SET[slot] then set = Osi.GetArmourSet(c) end
+    -- it goes back on after, so coming off now mustn't delete it
+    local own = not p and was and was.cosmetic
+    if own then Make.temp[real] = nil end
+    if real then Preview.away[real] = true end
     Make.add({
         stats = stats,
         look = look,
@@ -119,14 +150,25 @@ local function lookNow(c, slot, look, done, fail)
         out = not p and real or nil,
         replace = p and { p.item } or nil,
         done = function(item)
-            Preview.cur[c] = { slot = slot, look = look, item = item, real = real }
+            Preview.cur[c] = { slot = slot, look = look, item = item, real = real, set = set }
+            if set then
+                Osi.SetArmourSet(c, SET[slot])
+                local e = Ext.Entity.Get(item)
+                local v = e.Vars.TrueTransmog
+                v.set = set
+                e.Vars.TrueTransmog = v
+            end
             -- a fight may have started while it was being made, or it never went on
             if Osi.IsInCombat(c) == 1 or Osi.IsEquipped(item) ~= 1 then
                 return Preview.stopNow(c, function() fail(LC(c, "couldn't put that on right now")) end)
             end
             done(item)
         end,
-        fail = fail,
+        fail = function(why)
+            if own and Osi.IsEquipped(real) == 1 then Make.temp[real] = true end
+            if real and not p then Preview.away[real] = nil end
+            fail(why)
+        end,
     })
 end
 
@@ -141,7 +183,7 @@ function Preview.look(c, slot, look, done, fail)
                 release()
                 fail(why)
             end)
-    end)
+    end, fail)
 end
 
 -- a stand-in that shouldn't be there: gone, and what it stood in for back on
@@ -205,7 +247,7 @@ function Preview.dye(c, slot, color, done, fail)
                 release()
                 fail(why)
             end)
-    end)
+    end, fail)
 end
 
 -- keep what's being previewed: for a dye that's just forgetting the old colour
@@ -234,13 +276,14 @@ function Preview.keep(c, done, fail)
             end
             ApplyNow(c, p.slot, p.look, nil, yes, no)
         end)
-    end)
+    end, fail)
 end
 
 -- a preview left on when the game saved: put the real piece back. Cosmetic pieces lying in
 -- a bag shouldn't exist, those go too.
 function Preview.tidy()
     Make.temp = {}
+    local kept = {}
     for _, g in ipairs(Ext.Vars.GetEntitiesWithVariable("TrueTransmog_Put") or {}) do
         local e = Ext.Entity.Get(g)
         local v = e and e.Vars.TrueTransmog_Put
@@ -250,6 +293,7 @@ function Preview.tidy()
         end
         if v and not v.char then e.Vars.TrueTransmog_Put = nil end
         if v and v.char then
+            kept[g] = true
             Lock(v.char, function(release) Ext.Timer.WaitFor(400, function() Preview.putBack(v.char, g, v.slot, release) end) end)
         end
     end
@@ -258,12 +302,19 @@ function Preview.tidy()
         local v = e and e.Vars.TrueTransmog_Dye
         if v then pcall(dyeBack, g, v.color or nil) end
     end
-    for _, g in ipairs(Ext.Vars.GetEntitiesWithVariable("TrueTransmog") or {}) do
+    local all = Ext.Vars.GetEntitiesWithVariable("TrueTransmog") or {}
+    for _, g in ipairs(all) do
+        local e = Ext.Entity.Get(g)
+        local v = e and e.Vars.TrueTransmog
+        if v and uid(v.preview) then kept[uid(v.preview)] = true end
+    end
+    for _, g in ipairs(all) do
         local e = Ext.Entity.Get(g)
         local v = e and e.Vars.TrueTransmog
         if v and v.preview then
             local owner = uid(Osi.GetDirectInventoryOwner(g))
             local real = uid(v.preview)
+            if v.set and owner and Osi.IsCharacter(owner) == 1 then Osi.SetArmourSet(owner, v.set) end
             local slot = owner and Osi.IsCharacter(owner) == 1 and Make.wornSlot(owner, g)
             if not slot then Make.delete(g) end
             if owner and real and Osi.IsCharacter(owner) == 1 then
@@ -277,7 +328,7 @@ function Preview.tidy()
                 Lock(owner, function(release) Preview.drop(owner, g, slot, nil, release) end)
             end
         elseif v and v.cosmetic then
-            if Osi.IsEquipped(g) == 1 then Make.temp[g] = true else Make.delete(g) end
+            if Osi.IsEquipped(g) == 1 then Make.temp[g] = true elseif not kept[g] then Make.delete(g) end
         end
     end
 end

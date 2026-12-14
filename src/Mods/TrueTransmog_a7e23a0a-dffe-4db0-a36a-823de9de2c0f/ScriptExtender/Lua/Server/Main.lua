@@ -112,7 +112,7 @@ local warned = {}
 Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function(level, editor)
     Convert.loaded = false
     Looks.bySlot = nil
-    Preview.cur, Preview.dyes = {}, {}
+    Preview.cur, Preview.dyes, Preview.away = {}, {}, {}
     Portrait.shown, Portrait.want, Portrait.paint = {}, {}, {}
     -- an older save of the same run can still have quests holding these
     Story.ok, warned = {}, {}
@@ -368,10 +368,11 @@ local function outfit(c)
     local body
     pcall(function() body = tostring(e.ServerCharacter.Template.EquipmentRace) end)
     local out = { char = c, name = Osi.ResolveTranslatedString(Osi.GetDisplayName(c)), slots = {}, body = body, fx = Fx.of(c), locks = Outfits.locks(c),
-        statue = Statue.of(c) }
+        statue = Statue.of(c), hidden = {} }
     for _, slot in ipairs(SLOTS) do
         local g = uid(Osi.GetEquippedItem(c, slot))
         local p = Preview.cur[c]
+        out.hidden[slot] = Preview.hidden(c, slot)
         if p and p.slot == slot then out.preview = { slot = slot, look = p.look } end
         local v = g and Ext.Entity.Get(g).Vars.TrueTransmog
         -- a preview on an empty slot stands in for nothing

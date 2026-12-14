@@ -360,7 +360,7 @@ local putAway = {}
 local function keptOn(char, item)
     local e = Ext.Entity.Get(item)
     local iv = e and e.Vars.TrueTransmog
-    if not iv or iv.preview or iv.cosmetic or iv.look == iv.orig or e.Vars.TrueTransmog_Put then return end
+    if not iv or iv.preview or iv.cosmetic or iv.look == iv.orig or e.Vars.TrueTransmog_Put or Preview.away[item] then return end
     local v = get(char)
     if not v.keep or not v.cur then return end
     local s = Make.slot(item)
@@ -370,7 +370,7 @@ local function keptOn(char, item)
     end
 end
 
-local function giveBack(char, item)
+function Outfits.giveBack(char, item)
     Lock(char, function(release)
         local iv, want = keptOn(char, item)
         local ok, who = pcall(Osi.GetInventoryOwner, item)
@@ -400,7 +400,7 @@ Ext.Osiris.RegisterListener("Unequipped", 2, "after", function(item, char)
         putAway[char] = nil
         Ext.Timer.WaitFor(1000, function()
             for g in pairs(list) do
-                if Ext.Entity.Get(g) and Osi.IsEquipped(g) ~= 1 and keptOn(char, g) then giveBack(char, g) end
+                if Ext.Entity.Get(g) and Osi.IsEquipped(g) ~= 1 and keptOn(char, g) then Outfits.giveBack(char, g) end
             end
         end)
         return
@@ -413,7 +413,7 @@ Ext.Osiris.RegisterListener("Unequipped", 2, "after", function(item, char)
             leftover[char][item] = true
             return
         end
-        giveBack(char, item)
+        Outfits.giveBack(char, item)
     end)
 end)
 
@@ -429,7 +429,7 @@ Ext.Osiris.RegisterListener("LeftCombat", 2, "after", function(char)
         local v = get(char)
         if v.keep and v.cur then fitAll(char, v.cur) end
         for item in pairs(left or {}) do
-            if Ext.Entity.Get(item) then giveBack(char, item) end
+            if Ext.Entity.Get(item) then Outfits.giveBack(char, item) end
         end
     end)
 end)
