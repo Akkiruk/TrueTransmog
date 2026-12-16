@@ -1485,3 +1485,7 @@ end)
 Net.Open:SetHandler(function(data)
     if type(data) == "table" and data.char then show(data.char) end
 end)
+
+-- SE queues every click for IMGUI from the start but only plays the queue once some mod makes
+-- something there. Without MCM that was our window, so old world clicks landed on looks.
+Ext.IMGUI.EnableDemo(false)
