@@ -474,7 +474,9 @@ Net.Apply:SetHandler(function(data, peer)
     data = type(data) == "table" and data or {}
     local user, c, slot = userOf(peer), uid(data.char), data.slot
     if not canUse(user, c) or not slotOk(slot) then return end
+    local still = Newest(c, slot)
     Preview.first(c, function(release)
+        if not still() then return release() end
         local look = uid(data.look) or ""
         local worn = uid(Osi.GetEquippedItem(c, slot))
         local v = worn and Ext.Entity.Get(worn).Vars.TrueTransmog
@@ -506,8 +508,10 @@ Net.Dye:SetHandler(function(data, peer)
     end
     local color = data.color and Dyes.check(data.color)
     if data.color and not color then return reply(user, c, LU(user, "that dye isn't in the list")) end
+    local still = Newest(c, slot)
     Preview.first(c, function(release)
         release()
+        if not data.many and not data.all and not still() then return end
         -- undo: each piece back to what it had, if it's still that piece
         if type(data.many) == "table" then
             for s, w in pairs(data.many) do

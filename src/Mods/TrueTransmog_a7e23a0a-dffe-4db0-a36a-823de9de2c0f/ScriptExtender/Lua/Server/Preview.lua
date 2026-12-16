@@ -172,8 +172,9 @@ local function lookNow(c, slot, look, done, fail)
     })
 end
 
-function Preview.look(c, slot, look, done, fail)
+function Preview.look(c, slot, look, done, fail, still)
     Lock(c, function(release)
+        if still and not still() then return release() end
         lookNow(c, slot, look,
             function(item)
                 release()
@@ -369,5 +370,5 @@ Net.Preview:SetHandler(function(data, peer)
         if data.color and not color then return fail(LU(user, "that dye isn't in the list")) end
         return Preview.dye(c, slot, color, ok, fail)
     end
-    Preview.look(c, slot, uid(data.look) or "", ok, fail)
+    Preview.look(c, slot, uid(data.look) or "", ok, fail, Newest(c, slot))
 end)

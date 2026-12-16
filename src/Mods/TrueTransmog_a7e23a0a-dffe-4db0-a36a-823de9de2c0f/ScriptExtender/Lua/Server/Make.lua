@@ -35,6 +35,17 @@ function Lock(c, fn, oops)
     nextUp(c)
 end
 
+-- When something holds the line (slow load, a lost equip event) the window gives up waiting
+-- and lets more clicks through. Those used to all play back one after another once it moved,
+-- so only the last click on a slot still counts by the time it gets its turn.
+local newest = {}
+function Newest(c, slot)
+    local key = c .. (slot or "")
+    local me = {}
+    newest[key] = me
+    return function() return newest[key] == me end
+end
+
 local FADE = "af330e86-7335-b20c-ce70-6df8539d4597"
 local current
 
