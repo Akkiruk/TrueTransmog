@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h083e7414g077bg4e9cg92e7g45fee243cb91" version="1">형상 변환: 외형 복사</content>
+  <content contentuid="h73e24943g73d9g4f02g9a12g365c486ac8b1" version="1">근처의 장비(방어구, 무기, 방패, 악기)를 대상으로 합니다. 그 슬롯에 착용한 아이템이 대상의 외형으로 바뀌고, 능력치와 이름 등은 전혀 바뀌지 않습니다. 대상은 소모되지 않습니다. 가방에서 장비를 바닥에 내려놓으면 그 외형을 쓸 수 있습니다.</content>
+  <content contentuid="h8eb701ddgfd58g41b1g91cdg4cd67cd7a7ff" version="1">옷장</content>
+  <content contentuid="h66cb01eag9cf6g4cc4g84bfgf1b723addf66" version="1">옷장을 엽니다. 슬롯을 고르고 외형, 염료, 효과를 클릭하면 착용 중인 장비(무기 포함)에 적용됩니다. 장비의 능력치와 이름 등은 그대로이며 염료도 소모되지 않습니다. 복원하면 원래 외형으로 돌아갑니다. 무료, 전투 중이 아닐 때만 가능합니다.</content>
+</contentList>
