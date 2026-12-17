@@ -628,8 +628,11 @@ local function fillHead()
             if #list > 0 then dye(list[math.random(#list)]) end
         else
             local list = {}
-            -- not the Hidden row, a surprise that takes the piece away isn't one
-            for _, r in ipairs(ui.rows) do if r.look and not r.always and r.line.Visible then list[#list + 1] = r.look end end
+            -- not the Hidden row, a surprise that takes the piece away isn't one. not the look it already
+            -- has either, or a short list makes the button do nothing every few clicks
+            for _, r in ipairs(ui.rows) do
+                if r.look and not r.always and r.look ~= cur.look and r.line.Visible then list[#list + 1] = r.look end
+            end
             if #list > 0 then wear(list[math.random(#list)]) end
         end
     end
