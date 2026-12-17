@@ -67,10 +67,11 @@ function Lang.hello(channel)
     end
 end
 
--- SE v33 builds its window font before the game knows its language, so Russian, Ukrainian,
--- Turkish and Korean letters can come out as ????. Loading the game font again once the language
--- is known gets the right letters. Same name in every mod, SE only builds it once.
-local REFONT = { Russian = true, Ukrainian = true, Turkish = true, Korean = true }
+-- SE v33 builds its window font before the game knows its language, so anything past Latin
+-- (Cyrillic, Turkish, Korean, Japanese, Chinese) can come out as ????. Loading the game font
+-- again once the language is known gets the right letters. Same name in every mod, SE only builds it once.
+local REFONT = { Russian = true, Ukrainian = true, Turkish = true, Korean = true, Japanese = true,
+    Chinese = true, ChineseTraditional = true }
 function Lang.font(window)
     local lang = tostring(Ext.Utils.GetGlobalSwitches().Language)
     if REFONT[lang] and Ext.IMGUI.LoadFont("GameFont" .. lang, "", 36) then
