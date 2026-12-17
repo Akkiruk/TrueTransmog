@@ -20,7 +20,9 @@ function Preview.hidden(c, slot)
     if slot == "Helmet" and pd and pd.HelmetOption == 0 then return "helmet" end
 end
 
-local function standIn(slot, kind)
+local function standIn(slot, kind, real)
+    -- a shortbow needs both hands and knocks a pair of hand crossbows out of place
+    if kind == "Ranged" and real and handsOf(Make.stats(real)) == "one" then return "WPN_HandCrossbow" end
     return STAND_IN[kind] or COSMETIC[slot]
 end
 
@@ -123,7 +125,7 @@ local function lookNow(c, slot, look, done, fail)
     if MAIN[slot] and kind ~= "Shield" and not Osi.GetEquippedItem(c, MAIN[slot]) then
         return fail(LC(c, "put something in your main hand first"))
     end
-    local stats = standIn(slot, kind)
+    local stats = standIn(slot, kind, real)
     if not stats then return fail(LC(c, "nothing to preview on there")) end
     if not Looks.allowed(kind, look) then return fail(LC(c, "that look isn't in the wardrobe")) end
     local was = real and Ext.Entity.Get(real).Vars.TrueTransmog

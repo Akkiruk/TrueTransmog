@@ -78,15 +78,16 @@ function Dyes.name(id)
     return pool.list[n]
 end
 
+-- inUse can't see items in other regions or unloaded camp chests, so a freed slot
+-- might still be on something. New slots first, reuse only once all of them are taken.
 local function unused()
-    local full = pool.n >= Colors.POOL
-    local used = (full or #pool.free >= 32) and inUse()
-    for i, n in ipairs(used and pool.free or {}) do
-        if not used[n] then return table.remove(pool.free, i) end
-    end
-    if not full then
+    if pool.n < Colors.POOL then
         pool.n = pool.n + 1
         return pool.n
+    end
+    local used = inUse()
+    for i, n in ipairs(pool.free) do
+        if not used[n] then return table.remove(pool.free, i) end
     end
     -- the rest are on items that got deleted
     for n = 1, Colors.POOL do
@@ -129,11 +130,17 @@ end)
 -- the host does. They can paint colours on but not take any off, for that it comes off and goes
 -- straight back on. Quest items are left alone, putting those on again can set off their story
 -- events, and so can story items the quests keep track of.
+-- Gear can't come off mid fight, those wait in redrawLater until the fight is over.
+local redrawLater = {}
 local function redraw(item)
     if Osi.IsEquipped(item) ~= 1 or BLACKLIST[uid(Osi.GetTemplate(item)) or ""] then return end
     if Osi.IsStoryItem(item) == 1 and Story.why(item) then return end
     local c = uid(Osi.GetDirectInventoryOwner(item))
     if not c or Osi.IsCharacter(c) ~= 1 then return end
+    if Osi.IsInCombat(c) == 1 then
+        redrawLater[item] = c
+        return
+    end
     Lock(c, function(release)
         local slot = Ext.Entity.Get(item) and Make.wornSlot(c, item)
         if not slot then return release() end
@@ -155,6 +162,18 @@ local function redraw(item)
         end)
     end)
 end
+
+Ext.Osiris.RegisterListener("LeftCombat", 2, "after", function(char)
+    char = uid(char)
+    for item, c in pairs(redrawLater) do
+        if c == char then
+            redrawLater[item] = nil
+            Ext.Timer.WaitFor(1000, function()
+                if Ext.Entity.Get(item) then redraw(item) end
+            end)
+        end
+    end
+end)
 
 -- color nil takes the dye off
 function Dyes.apply(item, color)

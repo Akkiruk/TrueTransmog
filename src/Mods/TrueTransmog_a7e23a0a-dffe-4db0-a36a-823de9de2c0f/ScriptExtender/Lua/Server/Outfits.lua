@@ -378,6 +378,10 @@ function Outfits.giveBack(char, item)
         if not iv or not who or Osi.IsEquipped(item) == 1 or Make.isRecent(item) or not Ext.Template.GetTemplate(iv.orig or "") then
             return release()
         end
+        -- sold, given away or taken by the story: a new id there breaks buyback and quests
+        if not (Osi.IsPartyMember(who, 1) == 1 or Osi.DB_Camp_UserCampChest:Get(nil, who)[1]) or Story.why(item, char, true) then
+            return release()
+        end
         if Make.lightOut(char) then
             putAway[char] = putAway[char] or {}
             putAway[char][item] = true
@@ -385,7 +389,7 @@ function Outfits.giveBack(char, item)
         end
         if want.fx and Fx.of(item) == want.fx then Fx.set(item, nil) end
         Make.add({ stats = Make.stats(item), look = iv.orig, orig = iv.orig, tpl = iv.orig, text = iv.text, plain = true,
-            dye = Make.dyeOf(item), ware = Make.isWare(item), dest = who, replace = { item },
+            dye = Make.dyeOf(item), ware = Make.isWare(item), dest = uid(Osi.GetDirectInventoryOwner(item)), replace = { item },
             done = function() release() end, fail = function() release() end })
     end)
 end

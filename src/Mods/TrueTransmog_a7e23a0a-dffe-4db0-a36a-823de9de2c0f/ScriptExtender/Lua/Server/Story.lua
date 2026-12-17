@@ -6,6 +6,7 @@ Story = {}
 -- items that already passed the database scan this session. The scan is the slow part, quests
 -- don't start holding items you already carry, and the cheap checks below still run every time.
 Story.ok = {}
+Story.held = {}
 
 local function inDatabases(item)
     for _, d in ipairs(STORY_DBS) do
@@ -36,18 +37,28 @@ end
 -- why this story item can't be swapped, or nil when it can (or isn't one). The second value
 -- is true when it's only a story database holding it: those don't always get cleaned up after
 -- the quest (Night Walkers on some evil runs), so the player gets to decide.
-function Story.why(item, c)
+-- fresh skips the cache, for swaps nobody asked for (restore, Keep my look give-back)
+function Story.why(item, c, fresh)
     if not Story.real(item) then return end
     local v = Ext.Entity.Get(item).Vars.TrueTransmog
     if BLACKLIST[Make.tpl(item) or ""] or (v and BLACKLIST[v.orig or ""]) or STORY_NAMED:find(item, 1, true) then
         return LC(c, "that one's part of a quest, it can't be transmogrified")
     end
-    if Story.ok[item] then return end
-    local db = inDatabases(item)
+    if Story.ok[item] and not fresh then return end
+    -- the window asks for every worn slot on each refresh, a scan is ~25 ms, so held ones stay held a few seconds
+    local now = Ext.Utils.MonotonicTime()
+    local last = Story.held[item]
+    local db = not fresh and last and last.till > now and last.db
+    if not db then
+        db = inDatabases(item)
+        if db then
+            Story.held[item] = { db = db, till = now + 10000 }
+            Ext.Utils.Print("[TrueTransmog] story item held by " .. db .. ": " .. item)
+        end
+    end
     if not db then
         Story.ok[item] = true
     else
-        Ext.Utils.Print("[TrueTransmog] story item held by " .. db .. ": " .. item)
         return LC(c, "the story is still keeping track of that one, try again after its quest"), true
     end
 end

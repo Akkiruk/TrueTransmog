@@ -628,7 +628,8 @@ local function fillHead()
             if #list > 0 then dye(list[math.random(#list)]) end
         else
             local list = {}
-            for _, r in ipairs(ui.rows) do if r.look and r.line.Visible then list[#list + 1] = r.look end end
+            -- not the Hidden row, a surprise that takes the piece away isn't one
+            for _, r in ipairs(ui.rows) do if r.look and not r.always and r.line.Visible then list[#list + 1] = r.look end end
             if #list > 0 then wear(list[math.random(#list)]) end
         end
     end
@@ -802,11 +803,31 @@ local function mark()
     end
 end
 
+-- string.lower only does ASCII, "плащ" has to find "Плащ" too
+local function fold(s)
+    return (s:lower():gsub("[\xC3-\xC5\xCE\xD0][\x80-\xBF]", function(ch)
+        local cp = (ch:byte(1) - 0xC0) * 64 + ch:byte(2) - 0x80
+        if cp >= 0x410 and cp <= 0x42F or cp >= 0x391 and cp <= 0x3A9 or cp >= 0xC0 and cp <= 0xDE and cp ~= 0xD7 then
+            cp = cp + 0x20
+        elseif cp >= 0x400 and cp <= 0x40F then
+            cp = cp + 0x50
+        elseif cp >= 0x100 and cp <= 0x137 or cp >= 0x14A and cp <= 0x177 then
+            if cp % 2 == 0 then cp = cp + 1 end
+        elseif cp >= 0x139 and cp <= 0x148 or cp >= 0x179 and cp <= 0x17E then
+            if cp % 2 == 1 then cp = cp + 1 end
+        else
+            return ch
+        end
+        return string.char(0xC0 + math.floor(cp / 64), 0x80 + cp % 64)
+    end))
+end
+
 local function filter()
-    local q = W.search:lower()
+    local q = fold(W.search)
     local shown = 0
     for _, r in ipairs(ui.rows) do
-        local vis = r.always or q == "" or r.label:lower():find(q, 1, true) ~= nil
+        if q ~= "" and not r.low then r.low = fold(r.label) end
+        local vis = r.always or q == "" or r.low:find(q, 1, true) ~= nil
         if vis and r.look and not r.always then
             if W.type and metaOf(r.look).type ~= W.type then vis = false end
             if vis and not passes(r.look) then vis = false end
@@ -1080,7 +1101,15 @@ end
 local DIR = "TrueTransmog/Outfits/"
 
 local function fileName(name)
-    return (name:gsub("[^%w%-_ ]", ""):gsub("%s+", "_"))
+    local file = name:gsub("[^%w%-_ ]", ""):gsub("%s+", "_")
+    -- SE can't write non-ASCII file names, a Cyrillic name came out as ".json"
+    if name:find("[\128-\255]") then
+        local sum = 0
+        for i = 1, #name do sum = (sum * 31 + name:byte(i)) % 1000000 end
+        file = file:gsub("^_+", "")
+        file = (file == "" and "outfit" or file) .. "_" .. sum
+    end
+    return file
 end
 
 local function readJson(path, ctx)
@@ -1390,11 +1419,6 @@ local function got(r)
     W.waiting = false
     if r.looks then W.looks = r.looks end
     if r.dyes then W.dyes = r.dyes end
-    if r.outfits then W.outfits = r.outfits end
-    if r.party then W.party = r.party end
-    if r.chars then W.chars = r.chars end
-    if r.outfit then W.outfit = r.outfit end
-    if r.glows then W.glows = r.glows end
     local e = W.edit
     if e and e.sent then
         W.edit, Paint.busy = nil, nil
@@ -1402,6 +1426,13 @@ local function got(r)
         -- it's drawn again when the dye lands, have another look after that
         Ext.Timer.WaitFor(800, function() if W.win and W.win.Open and ui.colors then fillColors() end end)
     end
+    -- a late reply for whoever the window showed before, clicks already go to someone else
+    if r.outfit and r.outfit.char ~= W.char then return end
+    if r.outfits then W.outfits = r.outfits end
+    if r.party then W.party = r.party end
+    if r.chars then W.chars = r.chars end
+    if r.outfit then W.outfit = r.outfit end
+    if r.glows then W.glows = r.glows end
     local hid = W.wore and W.outfit and W.outfit.hidden and W.outfit.hidden[W.wore]
     status(r.error and L("Can't: %s", r.error) or W.done or hid and L(HIDDEN[hid]) or "")
     W.done, W.wore = nil, nil

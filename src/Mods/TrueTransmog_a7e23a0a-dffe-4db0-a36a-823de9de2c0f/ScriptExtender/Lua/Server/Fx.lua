@@ -30,7 +30,7 @@ end
 
 function Fx.hideGlow(name, hide)
     local st = Ext.Stats.Get(name or "")
-    if not st or FX_OK[name] then return end
+    if not st or st.ModifierList ~= "StatusData" or FX_OK[name] then return end
     local list = noGlow()
     if hide and not list[name] then
         if st.StatusEffect == "" then return end

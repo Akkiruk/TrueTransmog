@@ -10,10 +10,16 @@ local function load()
     return ok and type(t) == "table" and t or {}
 end
 
--- busy is only still set when the game went down in the middle of one, so stop trying
+-- busy is still set when the game went down in the middle of one. Quitting during a render
+-- does that too, so only give up after two in a row. Older versions gave up after one, those
+-- files (crashed but no count) get another go.
 local opts = load()
-if opts.busy then
-    opts = { off = true, crashed = true }
+if opts.crashed and not opts.crashes then
+    opts = { crashes = 1 }
+    Ext.IO.SaveFile(FILE, Ext.Json.Stringify(opts))
+elseif opts.busy then
+    local crashes = (opts.crashes or 0) + 1
+    opts = crashes >= 2 and { off = true, crashed = true, crashes = crashes } or { crashes = crashes }
     Ext.IO.SaveFile(FILE, Ext.Json.Stringify(opts))
 end
 
@@ -330,7 +336,7 @@ local function over()
         sys.SessionCount = math.max(sys.SessionCount - 1, 0)
     end
     job = nil
-    opts.busy = nil
+    opts.busy, opts.crashes = nil, nil
     save()
     Ext.Timer.WaitFor(300, nextOne)
 end

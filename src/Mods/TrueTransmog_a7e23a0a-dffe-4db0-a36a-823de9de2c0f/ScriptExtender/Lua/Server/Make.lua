@@ -551,6 +551,12 @@ local function finish(item, job)
         pcall(Make.fixTags, item)
     end
     for _, g in ipairs(job.replace or {}) do pcall(statuses, g, item) end
+    -- a new item is the holder's own, which made stolen gear clean
+    local from = job.replace and job.replace[1] and Ext.Entity.Get(job.replace[1])
+    if from and from.ServerOwneeHistory and e.ServerOwneeHistory then
+        e.ServerOwneeHistory.OriginalOwner = from.ServerOwneeHistory.OriginalOwner
+        e.ServerOwneeHistory.PreviousOwner = from.ServerOwneeHistory.PreviousOwner
+    end
     pcall(Make.clean, item)
     if job.dye then pcall(dye, e, job.dye) end
     if job.ware then e.ServerItem.DontAddToHotbar = true end

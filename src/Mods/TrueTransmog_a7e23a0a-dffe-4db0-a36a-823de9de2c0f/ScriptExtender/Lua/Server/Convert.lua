@@ -225,7 +225,11 @@ function Convert.run(fresh)
         local lt = Ext.Template.GetTemplate(j.look)
         local lookName = lt and Ext.Loca.GetTranslatedString(lt.DisplayName.Handle.Handle) or "?"
         local label = LC(h, "%s (looking like %s)", name(s), lookName)
-        if j.look == Make.tpl(s) or BLACKLIST[j.look] then
+        -- the source can be one of ours, then its template is only the old look
+        local sv = Ext.Entity.Get(s).Vars.TrueTransmog
+        local orig = sv and sv.orig or Make.tpl(s)
+        -- one of ours still wears the old look, so it can't just go back on as it is
+        if j.look == orig and not (sv and sv.look ~= orig) or BLACKLIST[j.look] then
             -- transmogged to its own look, or to a quest item's look: the real one goes back on
             if wearer then
                 Osi.ToInventory(s, wearer, 1, 0, 0)
@@ -240,7 +244,7 @@ function Convert.run(fresh)
             Make.add({
                 stats = Make.stats(s),
                 look = j.look,
-                orig = Make.tpl(s),
+                orig = orig,
                 name = n,
                 text = text,
                 dye = Make.dyeOf(t),

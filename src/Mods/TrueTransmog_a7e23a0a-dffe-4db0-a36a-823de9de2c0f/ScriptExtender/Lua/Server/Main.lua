@@ -293,6 +293,18 @@ function RestoreNow(caster, slot, done, fail)
     local why = busy(caster)
     if not why and v and v.preview then why = LC(caster, "still trying something on there") end
     if not why and worn then why = Make.held(worn, caster, true) end
+    -- going back makes a new item too, and a quest may have picked this one up since its look changed
+    if not why and worn then
+        local soft
+        why, soft = Story.why(worn, caster, true)
+        if soft and (warned[worn] or 0) > Ext.Utils.MonotonicTime() then
+            Ext.Utils.Print("[TrueTransmog] restoring a story-tracked item anyway: " .. worn)
+            why = nil
+        elseif soft then
+            warned[worn] = Ext.Utils.MonotonicTime() + 30000
+            why = LC(caster, "the story might still be keeping track of that one. If its quest is long done, pick the look again to change it anyway.")
+        end
+    end
     -- a cosmetic piece has nothing under it, restoring takes it off
     if not why and v and v.cosmetic then
         Osi.Unequip(caster, worn)
@@ -341,14 +353,10 @@ local function copyLook(caster, target)
     local function fail(why) say(caster, LC(caster, "Can't transmogrify: %s.", why)) end
     if Osi.IsItem(target) ~= 1 then return fail(LC(caster, "that isn't an item")) end
     local slot = Make.slot(target)
-    if slot == "Melee Offhand Weapon" or slot == "Ranged Offhand Weapon" then
-        -- a one-handed weapon on the floor says main hand, so try the off hand when that's the matching one
-        local main = slot == "Melee Offhand Weapon" and "Melee Main Weapon" or "Ranged Main Weapon"
-        if uid(Osi.GetEquippedItem(caster, main)) then slot = main end
-    end
+    local look, dye = Make.look(target), Make.dyeOf(target)
+    -- one-handed weapons only ever say main hand, the off hand is the wardrobe's job
     if not SLOT_NAMES[slot or ""] then return fail(LC(caster, "that isn't gear the wardrobe handles")) end
     if uid(Osi.GetEquippedItem(caster, slot)) == target then return fail(LC(caster, "that's the item you're wearing")) end
-    local look, dye = Make.look(target), Make.dyeOf(target)
     Preview.first(caster, function(release)
         ApplyNow(caster, slot, look, dye,
             function()
@@ -554,10 +562,10 @@ local function restoreAll(c, done)
             local v = e and e.Vars.TrueTransmog
             local ok, who = pcall(Osi.GetInventoryOwner, g)
             if v and ok and uid(who) == c and Osi.IsEquipped(g) ~= 1 and not v.preview and not v.cosmetic
-                and v.look ~= v.orig and Ext.Template.GetTemplate(v.orig or "") then
+                and v.look ~= v.orig and Ext.Template.GetTemplate(v.orig or "") and not Story.why(g, c, true) then
                 Fx.set(g, nil)
                 Make.add({ stats = Make.stats(g), look = v.orig, orig = v.orig, tpl = v.orig, text = v.text, plain = true,
-                    dye = Make.dyeOf(g), ware = Make.isWare(g), dest = c, replace = { g } })
+                    dye = Make.dyeOf(g), ware = Make.isWare(g), dest = uid(Osi.GetDirectInventoryOwner(g)), replace = { g } })
             end
         end
         Ext.Timer.WaitFor(1000, done)
