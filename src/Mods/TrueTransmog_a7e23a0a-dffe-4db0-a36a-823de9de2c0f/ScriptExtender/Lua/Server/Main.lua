@@ -24,16 +24,34 @@ local function inParty(charGuid)
     return false
 end
 
+-- the MCM ticks for people who open the wardrobe another way, host's settings count
+local HIDE_SETTING = { [SPELLS.copy] = "hide_copy_spell", [SPELLS.wardrobe] = "hide_wardrobe_spell" }
+
 -- AddSpell sticks in the save, so this only does anything once per character.
 -- Summons join the party too and used to get them, take those back off.
 local function grantSpells(charGuid)
     local summon = Osi.IsSummon(charGuid) == 1
     for _, spellId in ipairs({ SPELLS.copy, SPELLS.wardrobe }) do
+        local wanted = not summon and not (MCM and MCM.Get(HIDE_SETTING[spellId]) == true)
         local hasSpell = Osi.HasSpell(charGuid, spellId) == 1
-        if summon and hasSpell then Osi.RemoveSpell(charGuid, spellId, 1)
-        elseif not summon and not hasSpell then Osi.AddSpell(charGuid, spellId, 0, 0) end
+        if hasSpell and not wanted then Osi.RemoveSpell(charGuid, spellId, 1)
+        elseif wanted and not hasSpell then Osi.AddSpell(charGuid, spellId, 0, 0) end
     end
 end
+
+-- MCM can load after us, its events are only there once every mod has booted
+Ext.Events.SessionLoaded:Subscribe(function()
+    local mcmEvents = Ext.ModEvents.BG3MCM
+    if not mcmEvents then return end
+    local function onChange(payload)
+        if not payload or payload.modUUID ~= ModuleUUID then return end
+        if payload.settingId == "hide_copy_spell" or payload.settingId == "hide_wardrobe_spell" then
+            for _, charGuid in ipairs(partyList()) do grantSpells(charGuid) end
+        end
+    end
+    mcmEvents.MCM_Setting_Saved:Subscribe(onChange)
+    mcmEvents.MCM_Setting_Reset:Subscribe(onChange)
+end)
 
 -- 1.0.1 built vanilla looks on the real template, which the story can react to. Move those
 -- onto our copies, wherever the item is. Ones wearing a quest item's look go back to normal.

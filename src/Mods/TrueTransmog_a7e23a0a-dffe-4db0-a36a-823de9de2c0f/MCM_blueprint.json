@@ -34,6 +34,26 @@
                             }
                         }
                     ]
+                },
+                {
+                    "SectionId": "spells",
+                    "SectionName": "Spells",
+                    "Settings": [
+                        {
+                            "Id": "hide_wardrobe_spell",
+                            "Name": "Hide the Wardrobe spell",
+                            "Type": "checkbox",
+                            "Default": false,
+                            "Description": "Takes Wardrobe out of everyone's spellbook. Open it from the button above, the hotkey or by right-clicking worn gear. Untick to get it back."
+                        },
+                        {
+                            "Id": "hide_copy_spell",
+                            "Name": "Hide the Copy Look spell",
+                            "Type": "checkbox",
+                            "Default": false,
+                            "Description": "Takes Copy Look out of everyone's spellbook. Nothing else does what it does, so only tick this if you don't use it. Untick to get it back."
+                        }
+                    ]
                 }
             ]
         }
