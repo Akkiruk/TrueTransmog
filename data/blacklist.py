@@ -22,10 +22,12 @@ for line in open(tags, encoding="utf-8"):
 guid = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 # Transmogrification Lite's table and loot tables (Fade's pools, the modpack's drop list and
 # the like) only list items, nothing in them reacts when you get one
-# Same for the epilogue's underwear tables, the Twitch reward and Gale's incubus check: they spawn
-# or compare the real template, a look is built on our copy so they never see it
+# Same for the epilogue's underwear and outfit tables, Shadowheart's starting gear, the allies'
+# clothes at the end, the Twitch reward and Gale's incubus check: they spawn or compare the real
+# template, a look is built on our copy so they never see it
 skip = re.compile(r"\s*((AND|NOT)\s+)*DB_(WW_TL_|FED_|\w*(Loot|Pool|Drop|Distribution)"
-                  r"|EPI_Epilogue_\w*Underwear|DLC_OneTimeRewards|ORI_Gale_IncubusUnderwear)", re.I)
+                  r"|EPI_Epilogue_\w*(Underwear|PartyEquipment)|GLO_Shadowheart_Equipment"
+                  r"|END_GatherYourAllies_PartyAlly_Clothes|DLC_OneTimeRewards|ORI_Gale_IncubusUnderwear)", re.I)
 found = {}
 for folder, _, files in os.walk(goals):
     for file_name in files:
