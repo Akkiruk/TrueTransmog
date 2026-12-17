@@ -1078,7 +1078,8 @@ local function fillColors()
                 if not wardrobe.last then return setStatus(L("Pick a colour first.")) end
                 for _, saved in ipairs(myColors()) do if saved.hex == wardrobe.last then return setStatus(L("That one's already there.")) end end
                 if #palette >= 500 then return setStatus(L("That's 500 colours already.")) end
-                table.insert(palette, { hex = wardrobe.last, name = trimmed })
+                local colourName = wardrobe.dyeName:gsub("^%s+", ""):sub(1, 40):gsub("%s+$", "")
+                table.insert(palette, { hex = wardrobe.last, name = colourName })
                 Ext.IO.SaveFile(PALETTE, Ext.Json.Stringify(palette))
                 wardrobe.dyeName = ""
                 ui.pickKey = nil

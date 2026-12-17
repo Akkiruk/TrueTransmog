@@ -8,6 +8,8 @@ divine="${DIVINE:-Divine.exe}"
 w() { cygpath -w "$1"; }
 
 mod="TrueTransmog_a7e23a0a-dffe-4db0-a36a-823de9de2c0f"
+# a global nothing sets is nil in game and fails quietly, catch it here
+python -I "$here/../../tools/lua-globals.py" "$src/Mods/$mod/ScriptExtender/Lua"
 # quest blacklist first, against the game and the mods installed right now
 sh "$here/refresh_blacklist.sh" || echo "blacklist refresh failed, using the old one"
 mkdir -p "$src/Localization/English" "$src/Public/$mod/RootTemplates" "$here/../ready"
