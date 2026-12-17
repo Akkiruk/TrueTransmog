@@ -6,68 +6,68 @@ Colors = { POOL = 256 }
 -- the ids are in saves, never change this
 local PRE = "7d3c1e5a-94b2-4f08-a6d1-5c0e8f2"
 
-function Colors.id(n)
-    return string.format("%s%05x", PRE, n)
+function Colors.id(slotNum)
+    return string.format("%s%05x", PRE, slotNum)
 end
 
-function Colors.slot(id)
-    return id and id:sub(1, #PRE) == PRE and tonumber(id:sub(#PRE + 1), 16) or nil
+function Colors.slot(presetId)
+    return presetId and presetId:sub(1, #PRE) == PRE and tonumber(presetId:sub(#PRE + 1), 16) or nil
 end
 
 -- parts of a material that aren't the item's own colours
 local NOT = { "Dirt", "Blood", "Skin", "Vein", "Melanin", "Hemoglobin", "Yellowing", "Tattoo", "Makeup", "Hair", "Beard", "Eye",
     "CustomColor", "BM_Adjust", "Splatter", "Highlight", "HueShift" }
 
-function Colors.dyeable(name)
-    for _, p in ipairs({ "^Cloth_", "^Leather_", "^Metal_", "^Accent", "^Custom_%d" }) do
-        if name:find(p) then return true end
+function Colors.dyeable(paramName)
+    for _, pattern in ipairs({ "^Cloth_", "^Leather_", "^Metal_", "^Accent", "^Custom_%d" }) do
+        if paramName:find(pattern) then return true end
     end
-    if not name:find("[Cc]olou?r") then return false end
-    for _, p in ipairs(NOT) do if name:find(p) then return false end end
+    if not paramName:find("[Cc]olou?r") then return false end
+    for _, pattern in ipairs(NOT) do if paramName:find(pattern) then return false end end
     return true
 end
 
 -- pickers show what you see on screen, the game stores it linear
-function Colors.hex(v)
-    local out = {}
-    for i = 1, 3 do out[i] = string.format("%02x", math.floor(math.max(0, math.min(1, v[i])) ^ (1 / 2.2) * 255 + 0.5)) end
-    return table.concat(out)
+function Colors.hex(rgb)
+    local digits = {}
+    for i = 1, 3 do digits[i] = string.format("%02x", math.floor(math.max(0, math.min(1, rgb[i])) ^ (1 / 2.2) * 255 + 0.5)) end
+    return table.concat(digits)
 end
 
-function Colors.linear(hex)
-    local out = {}
-    for i = 1, 3 do out[i] = (tonumber(hex:sub(i * 2 - 1, i * 2), 16) / 255) ^ 2.2 end
-    return out
+function Colors.linear(hexColor)
+    local rgb = {}
+    for i = 1, 3 do rgb[i] = (tonumber(hexColor:sub(i * 2 - 1, i * 2), 16) / 255) ^ 2.2 end
+    return rgb
 end
 
 -- what the pickers work with, 0 to 1 and no curve
-function Colors.hexOf(c)
-    local out = {}
-    for i = 1, 3 do out[i] = string.format("%02x", math.floor(math.max(0, math.min(1, c[i])) * 255 + 0.5)) end
-    return table.concat(out)
+function Colors.hexOf(color)
+    local digits = {}
+    for i = 1, 3 do digits[i] = string.format("%02x", math.floor(math.max(0, math.min(1, color[i])) * 255 + 0.5)) end
+    return table.concat(digits)
 end
 
-function Colors.rgba(hex)
-    return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, 1 }
+function Colors.rgba(hexColor)
+    return { tonumber(hexColor:sub(1, 2), 16) / 255, tonumber(hexColor:sub(3, 4), 16) / 255, tonumber(hexColor:sub(5, 6), 16) / 255, 1 }
 end
 
 function Colors.make(base, set)
     local names = {}
-    for k in pairs(set) do names[#names + 1] = k end
+    for paramName in pairs(set) do names[#names + 1] = paramName end
     if #names == 0 then return base end
     table.sort(names)
-    local out = { "tt:" .. (base or "") }
-    for _, k in ipairs(names) do out[#out + 1] = k .. "=" .. set[k] end
-    return table.concat(out, ";")
+    local parts = { "tt:" .. (base or "") }
+    for _, paramName in ipairs(names) do parts[#parts + 1] = paramName .. "=" .. set[paramName] end
+    return table.concat(parts, ";")
 end
 
-function Colors.parse(s)
-    if type(s) ~= "string" or s:sub(1, 3) ~= "tt:" or #s > 2000 then return nil end
-    local base, set, n = uid(s:match("^tt:([^;]*)")), {}, 0
-    for k, hex in s:gmatch(";([%w_]+)=(%x%x%x%x%x%x)") do
-        if #k <= 40 and n < 32 and Colors.dyeable(k) then
-            if not set[k] then n = n + 1 end
-            set[k] = hex:lower()
+function Colors.parse(dyeText)
+    if type(dyeText) ~= "string" or dyeText:sub(1, 3) ~= "tt:" or #dyeText > 2000 then return nil end
+    local base, set, count = uid(dyeText:match("^tt:([^;]*)")), {}, 0
+    for paramName, hexColor in dyeText:gmatch(";([%w_]+)=(%x%x%x%x%x%x)") do
+        if #paramName <= 40 and count < 32 and Colors.dyeable(paramName) then
+            if not set[paramName] then count = count + 1 end
+            set[paramName] = hexColor:lower()
         end
     end
     return { base = base, set = set }
@@ -75,56 +75,56 @@ end
 
 -- channel -> linear colour, for either kind of dye
 function Colors.params(dye)
-    local out = {}
-    local c = Colors.parse(dye)
-    local id = dye
-    if c then id = c.base end
-    local r = id and Ext.Resource.Get(id, "MaterialPreset")
-    for _, p in ipairs(r and r.Presets.Vector3Parameters or {}) do
-        out[p.Parameter] = { p.Value[1], p.Value[2], p.Value[3] }
+    local result = {}
+    local parsed = Colors.parse(dye)
+    local presetId = dye
+    if parsed then presetId = parsed.base end
+    local preset = presetId and Ext.Resource.Get(presetId, "MaterialPreset")
+    for _, entry in ipairs(preset and preset.Presets.Vector3Parameters or {}) do
+        result[entry.Parameter] = { entry.Value[1], entry.Value[2], entry.Value[3] }
     end
-    for k, hex in pairs(c and c.set or {}) do out[k] = Colors.linear(hex) end
-    return out
+    for paramName, hexColor in pairs(parsed and parsed.set or {}) do result[paramName] = Colors.linear(hexColor) end
+    return result
 end
 
 -- Colours a look brings itself. All of them go as soon as it has a dye, then it's only the
 -- dye's and what the material has.
-function Colors.natural(look)
-    local t = Ext.Template.GetTemplate(look or "")
-    local set = t and t.Equipment and t.Equipment.VisualSet
-    local out = {}
-    if not set then return out end
+function Colors.natural(lookId)
+    local template = Ext.Template.GetTemplate(lookId or "")
+    local visualSet = template and template.Equipment and template.Equipment.VisualSet
+    local result = {}
+    if not visualSet then return result end
     local forced = {}
-    for _, p in pairs(set.MaterialOverrides.MaterialPresets) do
-        for k, v in pairs(Colors.params(p.MaterialPresetResource)) do
-            out[k] = v
-            if p.ForcePresetValues then forced[k] = true end
+    for _, preset in pairs(visualSet.MaterialOverrides.MaterialPresets) do
+        for paramName, value in pairs(Colors.params(preset.MaterialPresetResource)) do
+            result[paramName] = value
+            if preset.ForcePresetValues then forced[paramName] = true end
         end
     end
-    for _, p in ipairs(set.MaterialOverrides.Vector3Parameters) do
-        if p.Enabled and not forced[p.Parameter] then out[p.Parameter] = { p.Value[1], p.Value[2], p.Value[3] } end
+    for _, entry in ipairs(visualSet.MaterialOverrides.Vector3Parameters) do
+        if entry.Enabled and not forced[entry.Parameter] then result[entry.Parameter] = { entry.Value[1], entry.Value[2], entry.Value[3] } end
     end
-    return out
+    return result
 end
 
 local filled = {}
 
-function Colors.fill(n, dye)
-    if filled[n] == dye then return end
-    local r = Ext.Resource.Get(Colors.id(n), "MaterialPreset")
-    if not r then return end
-    local list = {}
-    for k, v in pairs(dye and Colors.params(dye) or {}) do
-        list[#list + 1] = { Parameter = k, Value = v, Enabled = true, Color = true, Custom = false }
+function Colors.fill(slotNum, dye)
+    if filled[slotNum] == dye then return end
+    local preset = Ext.Resource.Get(Colors.id(slotNum), "MaterialPreset")
+    if not preset then return end
+    local presets = {}
+    for paramName, value in pairs(dye and Colors.params(dye) or {}) do
+        presets[#presets + 1] = { Parameter = paramName, Value = value, Enabled = true, Color = true, Custom = false }
     end
-    Ext.Types.Unserialize(r.Presets.Vector3Parameters, list)
-    filled[n] = dye
+    Ext.Types.Unserialize(preset.Presets.Vector3Parameters, presets)
+    filled[slotNum] = dye
 end
 
 -- another save may have left its own in there
-function Colors.fillAll(list)
-    for n in pairs(filled) do
-        if not list[n] then Colors.fill(n, nil) end
+function Colors.fillAll(presets)
+    for slotNum in pairs(filled) do
+        if not presets[slotNum] then Colors.fill(slotNum, nil) end
     end
-    for n, dye in pairs(list) do Colors.fill(n, dye) end
+    for slotNum, dye in pairs(presets) do Colors.fill(slotNum, dye) end
 end

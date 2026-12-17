@@ -19,8 +19,8 @@ Ext.Vars.RegisterModVariable(ModuleUUID, "TrueTransmog_Colors", serverOnly)
 Ext.Vars.RegisterModVariable(ModuleUUID, "TrueTransmog_NoGlow", serverOnly)
 
 Net = {}
-for _, name in ipairs({ "Names", "Wardrobe", "Apply", "Restore", "Open", "Dye", "Outfits", "Preview", "Fx", "Export", "Portrait", "Colors", "Lang", "Glow" }) do
-    Net[name] = Ext.Net.CreateChannel(ModuleUUID, "TrueTransmog_" .. name)
+for _, channelName in ipairs({ "Names", "Wardrobe", "Apply", "Restore", "Open", "Dye", "Outfits", "Preview", "Fx", "Export", "Portrait", "Colors", "Lang", "Glow" }) do
+    Net[channelName] = Ext.Net.CreateChannel(ModuleUUID, "TrueTransmog_" .. channelName)
 end
 Lang.hello(Net.Lang)
 
@@ -28,10 +28,10 @@ Lang.hello(Net.Lang)
 -- e = { character, item, slot, look, original }. item and look are nil when a cosmetic piece comes off.
 Ext.RegisterModEvent("TrueTransmog", "LookChanged")
 
-function uid(s)
-    if type(s) ~= "string" or #s < 36 then return nil end
-    local g = s:sub(-36)
-    if g ~= "00000000-0000-0000-0000-000000000000" then return g end
+function uid(value)
+    if type(value) ~= "string" or #value < 36 then return nil end
+    local guid = value:sub(-36)
+    if guid ~= "00000000-0000-0000-0000-000000000000" then return guid end
 end
 
 SLOTS = { "Helmet", "Breast", "Gloves", "Boots", "Cloak", "VanityBody", "VanityBoots", "Underwear",
@@ -60,20 +60,20 @@ HANDS = { ["Melee Main Weapon"] = true, ["Melee Offhand Weapon"] = true, ["Range
 OFF = { ["Melee Main Weapon"] = "Melee Offhand Weapon", ["Ranged Main Weapon"] = "Ranged Offhand Weapon" }
 MAIN = { ["Melee Offhand Weapon"] = "Melee Main Weapon", ["Ranged Offhand Weapon"] = "Ranged Main Weapon" }
 
-function handsOf(stats)
-    local st = Ext.Stats.Get(stats or "")
-    if not st or st.ModifierList ~= "Weapon" then return nil end
-    local p = {}
-    for _, w in ipairs(st["Weapon Properties"] or {}) do p[w] = true end
-    return p.Twohanded and "two" or p.Versatile and "versatile" or "one"
+function handsOf(statsName)
+    local statEntry = Ext.Stats.Get(statsName or "")
+    if not statEntry or statEntry.ModifierList ~= "Weapon" then return nil end
+    local props = {}
+    for _, property in ipairs(statEntry["Weapon Properties"] or {}) do props[property] = true end
+    return props.Twohanded and "two" or props.Versatile and "versatile" or "one"
 end
 
 -- a look gets held the way the real weapon is. A crossbow model on a hand crossbow next to
 -- another hand crossbow comes out a mess, so two-handed only goes on two-handed, and the off
 -- hand only takes versatile looks when the weapon there is versatile itself
-local function heldAlike(slot, a, b)
-    if (a == "two") ~= (b == "two") then return false end
-    return not (MAIN[slot] and b == "versatile" and a ~= "versatile")
+local function heldAlike(slotName, realHands, lookHands)
+    if (realHands == "two") ~= (lookHands == "two") then return false end
+    return not (MAIN[slotName] and lookHands == "versatile" and realHands ~= "versatile")
 end
 
 -- Mods like to make a longsword out of greatsword stats, so how the model is held counts as
@@ -83,18 +83,18 @@ local GRIP = { Glaive = "two", Greataxe = "two", Greatclub = "two", Greatsword =
     Longsword = "versatile", Quarterstaff = "versatile", Spear = "versatile", Trident = "versatile", WarPick = "versatile",
     Warhammer = "versatile" }
 
-function gripOf(tpl)
-    local t = Ext.Template.GetTemplate(tpl or "")
-    local ok, d = pcall(function() return Ext.StaticData.Get(tostring(t.EquipmentTypeID), "EquipmentType") end)
-    return ok and d and d.Name or nil
+function gripOf(templateId)
+    local template = Ext.Template.GetTemplate(templateId or "")
+    local ok, equipType = pcall(function() return Ext.StaticData.Get(tostring(template.EquipmentTypeID), "EquipmentType") end)
+    return ok and equipType and equipType.Name or nil
 end
 
-function handsFit(slot, stats, tpl, look)
-    local t = Ext.Template.GetTemplate(look or "")
-    local a, b = handsOf(stats), t and handsOf(t.Stats)
-    if not a or not b or heldAlike(slot, a, b) then return true end
-    local x, y = gripOf(tpl), gripOf(look)
-    return x ~= nil and y ~= nil and heldAlike(slot, GRIP[x] or "one", GRIP[y] or "one")
+function handsFit(slotName, statsName, templateId, lookId)
+    local template = Ext.Template.GetTemplate(lookId or "")
+    local realHands, lookHands = handsOf(statsName), template and handsOf(template.Stats)
+    if not realHands or not lookHands or heldAlike(slotName, realHands, lookHands) then return true end
+    local realGrip, lookGrip = gripOf(templateId), gripOf(lookId)
+    return realGrip ~= nil and lookGrip ~= nil and heldAlike(slotName, GRIP[realGrip] or "one", GRIP[lookGrip] or "one")
 end
 
 -- statuses from Stats/Generated/Data/Status_TrueTransmog.txt, looks only
@@ -184,7 +184,7 @@ FX = {
     { id = "TT_FX_WpnShillelagh", name = N("Shillelagh"), on = "weapon" },
 }
 FX_OK = {}
-for _, f in ipairs(FX) do FX_OK[f.id] = f.name end
+for _, effect in ipairs(FX) do FX_OK[effect.id] = effect.name end
 
 SPELLS = {
     copy = "TrueTransmog_CopyLook",

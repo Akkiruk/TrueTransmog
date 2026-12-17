@@ -9,43 +9,43 @@ local RACES = {
 }
 local LEGS = { "pants", "footwear", "boot", "shoe", "_legs?[_.]", "knee" }
 
-local function fill()
+local function fillLegs()
     if not Ext.Mod.IsModLoaded(SATYR) then return end
     local legs = {}
-    local function isLegs(id)
-        if legs[id] == nil then
-            local res = Ext.Resource.Get(id, "Visual")
-            local file = res and res.SourceFile:match("[^/]*$"):lower() or ""
-            legs[id] = false
-            for _, p in ipairs(LEGS) do
-                if file:find(p) then legs[id] = true break end
+    local function isLegs(visualId)
+        if legs[visualId] == nil then
+            local resource = Ext.Resource.Get(visualId, "Visual")
+            local file = resource and resource.SourceFile:match("[^/]*$"):lower() or ""
+            legs[visualId] = false
+            for _, pattern in ipairs(LEGS) do
+                if file:find(pattern) then legs[visualId] = true break end
             end
         end
-        return legs[id]
+        return legs[visualId]
     end
 
-    local n = 0
-    for _, t in pairs(Ext.Template.GetAllRootTemplates()) do
-        local eq = t.TemplateType == "item" and t.Equipment
-        if eq then
+    local count = 0
+    for _, template in pairs(Ext.Template.GetAllRootTemplates()) do
+        local equipment = template.TemplateType == "item" and template.Equipment
+        if equipment then
             for human, satyr in pairs(RACES) do
-                local list = eq.Visuals[human]
-                if list and not eq.Visuals[satyr] then
+                local visualIds = equipment.Visuals[human]
+                if visualIds and not equipment.Visuals[satyr] then
                     local keep = {}
-                    for _, v in pairs(list) do
-                        if not isLegs(tostring(v)) then keep[#keep + 1] = tostring(v) end
+                    for _, visualId in pairs(visualIds) do
+                        if not isLegs(tostring(visualId)) then keep[#keep + 1] = tostring(visualId) end
                     end
-                    eq.Visuals[satyr] = keep
-                    n = n + 1
+                    equipment.Visuals[satyr] = keep
+                    count = count + 1
                 end
                 -- the game skips a race's visuals unless ParentRace lists it too
-                if eq.Visuals[satyr] and not eq.ParentRace[satyr] then
-                    eq.ParentRace[satyr] = "00000000-0000-0000-0000-000000000000"
+                if equipment.Visuals[satyr] and not equipment.ParentRace[satyr] then
+                    equipment.ParentRace[satyr] = "00000000-0000-0000-0000-000000000000"
                 end
             end
         end
     end
-    Ext.Utils.Print(("[TrueTransmog] satyr legs on %d armour looks"):format(n))
+    Ext.Utils.Print(("[TrueTransmog] satyr legs on %d armour looks"):format(count))
 end
 
-Ext.Events.SessionLoaded:Subscribe(fill)
+Ext.Events.SessionLoaded:Subscribe(fillLegs)

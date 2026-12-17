@@ -8,106 +8,106 @@ local function tlLoaded()
     return Ext.Mod.IsModLoaded("8b3a27a9-d140-2d08-6aae-aea20029bcbf")
 end
 
-local function isTL(item)
-    return Osi.IsTagged(item, TL_TAG) == 1
+local function isTLItem(itemGuid)
+    return Osi.IsTagged(itemGuid, TL_TAG) == 1
 end
 
-local function party()
-    local out = {}
-    for _, row in pairs(Osi.DB_PartyMembers:Get(nil) or {}) do
-        local c = uid(row[1])
-        if c and Osi.IsSummon(c) ~= 1 then out[c] = true end
+local function getParty()
+    local members = {}
+    for _, dbRow in pairs(Osi.DB_PartyMembers:Get(nil) or {}) do
+        local charGuid = uid(dbRow[1])
+        if charGuid and Osi.IsSummon(charGuid) ~= 1 then members[charGuid] = true end
     end
-    return out
+    return members
 end
 
 local function campChests()
-    local out = {}
-    for _, row in pairs(Osi.DB_Camp_UserCampChest:Get(nil, nil) or {}) do
-        local g = uid(row[2])
-        if g then out[g] = true end
+    local chests = {}
+    for _, dbRow in pairs(Osi.DB_Camp_UserCampChest:Get(nil, nil) or {}) do
+        local chestGuid = uid(dbRow[2])
+        if chestGuid then chests[chestGuid] = true end
     end
-    return out
+    return chests
 end
 
 -- party member or camp chest holding it, through bags. nil = somewhere we don't touch
-local function keeper(item, chars, chests)
-    local cur = item
+local function findKeeper(itemGuid, partyChars, chests)
+    local current = itemGuid
     for _ = 1, 6 do
-        local up = uid(Osi.GetDirectInventoryOwner(cur))
-        if not up then return nil end
-        if chars[up] or chests[up] then return up end
-        cur = up
+        local owner = uid(Osi.GetDirectInventoryOwner(current))
+        if not owner then return nil end
+        if partyChars[owner] or chests[owner] then return owner end
+        current = owner
     end
 end
 
-local function name(item)
-    return item and Osi.ResolveTranslatedString(Osi.GetDisplayName(item)) or "?"
+local function itemName(itemGuid)
+    return itemGuid and Osi.ResolveTranslatedString(Osi.GetDisplayName(itemGuid)) or "?"
 end
 
-local function anyoneFighting(chars)
-    for c in pairs(chars) do
-        if Osi.IsInCombat(c) == 1 then return true end
+local function anyoneFighting(partyChars)
+    for charGuid in pairs(partyChars) do
+        if Osi.IsInCombat(charGuid) == 1 then return true end
     end
     return false
 end
 
 -- Transmogrification Lite statuses left on someone who isn't wearing any of its items now
-local function cleanStatuses(chars)
-    for c in pairs(chars) do
+local function cleanStatuses(partyChars)
+    for charGuid in pairs(partyChars) do
         local wearing = false
-        for _, slot in ipairs(SLOTS) do
-            local g = Osi.GetEquippedItem(c, slot)
-            if g and isTL(g) then wearing = true end
+        for _, slotName in ipairs(SLOTS) do
+            local itemGuid = Osi.GetEquippedItem(charGuid, slotName)
+            if itemGuid and isTLItem(itemGuid) then wearing = true end
         end
         if not wearing then
-            local e = Ext.Entity.Get(c)
-            local sm = e and e.ServerCharacter and e.ServerCharacter.StatusManager
-            for _, s in ipairs(sm and sm.Statuses or {}) do
-                if s.StatusId:find("^WW_TL_") then Osi.RemoveStatus(c, s.StatusId) end
+            local entity = Ext.Entity.Get(charGuid)
+            local statusManager = entity and entity.ServerCharacter and entity.ServerCharacter.StatusManager
+            for _, status in ipairs(statusManager and statusManager.Statuses or {}) do
+                if status.StatusId:find("^WW_TL_") then Osi.RemoveStatus(charGuid, status.StatusId) end
             end
         end
     end
 end
 
-local function dropRows(t)
-    for _, r in ipairs(Osi.DB_WW_TL_TransmogrificationStatsSources:Get(nil, nil) or {}) do
-        if uid(r[2]) == t then Osi.DB_WW_TL_TransmogrificationStatsSources:Delete(r[1], r[2]) end
+local function dropRows(itemGuid)
+    for _, dbRow in ipairs(Osi.DB_WW_TL_TransmogrificationStatsSources:Get(nil, nil) or {}) do
+        if uid(dbRow[2]) == itemGuid then Osi.DB_WW_TL_TransmogrificationStatsSources:Delete(dbRow[1], dbRow[2]) end
     end
 end
 
-local function host()
-    return uid(Osi.GetHostCharacter()) or next(party())
+local function hostChar()
+    return uid(Osi.GetHostCharacter()) or next(getParty())
 end
 
-local function tell(done, skipped, quiet)
-    if #done == 0 and #skipped == 0 then return end
-    local h = host()
+local function tellPlayer(converted, skipped, quiet)
+    if #converted == 0 and #skipped == 0 then return end
+    local hostGuid = hostChar()
     if quiet then
-        local text = #done > 0 and LC(h, "Transmogrified: %s", table.concat(done, ", ")) or LC(h, "Couldn't transmogrify %s", skipped[1])
-        if h then Osi.ShowNotification(h, text) end
-        Ext.Utils.Print("[TrueTransmog] " .. text)
+        local message = #converted > 0 and LC(hostGuid, "Transmogrified: %s", table.concat(converted, ", ")) or LC(hostGuid, "Couldn't transmogrify %s", skipped[1])
+        if hostGuid then Osi.ShowNotification(hostGuid, message) end
+        Ext.Utils.Print("[TrueTransmog] " .. message)
         return
     end
     local lines = {}
-    if #done > 0 then
-        lines[#lines + 1] = #done == 1 and LC(h, "True Transmog converted 1 Transmogrification Lite item:")
-            or LC(h, "True Transmog converted %d Transmogrification Lite items:", #done)
-        for _, l in ipairs(done) do lines[#lines + 1] = "  " .. l end
+    if #converted > 0 then
+        lines[#lines + 1] = #converted == 1 and LC(hostGuid, "True Transmog converted 1 Transmogrification Lite item:")
+            or LC(hostGuid, "True Transmog converted %d Transmogrification Lite items:", #converted)
+        for _, line in ipairs(converted) do lines[#lines + 1] = "  " .. line end
     end
     if #skipped > 0 then
-        lines[#lines + 1] = LC(h, "Left as they were:")
-        for _, l in ipairs(skipped) do lines[#lines + 1] = "  " .. l end
+        lines[#lines + 1] = LC(hostGuid, "Left as they were:")
+        for _, line in ipairs(skipped) do lines[#lines + 1] = "  " .. line end
     end
-    local text = table.concat(lines, "\n")
-    Ext.Utils.Print("[TrueTransmog]\n" .. text)
+    local message = table.concat(lines, "\n")
+    Ext.Utils.Print("[TrueTransmog]\n" .. message)
     -- the full list goes in a file, a message box with it crashed the game on OK
-    Ext.IO.SaveFile("TrueTransmog/last conversion.txt", text)
-    if h then
-        local short = (#done == 1 and LC(h, "Converted 1 Transmogrification Lite item")
-            or #done > 1 and LC(h, "Converted %d Transmogrification Lite items", #done) or "")
-            .. (#skipped > 0 and ((#done > 0 and ", " or "") .. LC(h, "%d left as they were", #skipped)) or "")
-        Osi.ShowNotification(h, LC(h, "%s. Details in Script Extender\\TrueTransmog.", short))
+    Ext.IO.SaveFile("TrueTransmog/last conversion.txt", message)
+    if hostGuid then
+        local short = (#converted == 1 and LC(hostGuid, "Converted 1 Transmogrification Lite item")
+            or #converted > 1 and LC(hostGuid, "Converted %d Transmogrification Lite items", #converted) or "")
+            .. (#skipped > 0 and ((#converted > 0 and ", " or "") .. LC(hostGuid, "%d left as they were", #skipped)) or "")
+        Osi.ShowNotification(hostGuid, LC(hostGuid, "%s. Details in Script Extender\\TrueTransmog.", short))
     end
 end
 
@@ -120,82 +120,82 @@ function Convert.run(fresh)
         return
     end
     local quiet = next(fresh) ~= nil
-    local chars, chests = party(), campChests()
-    if anyoneFighting(chars) then
+    local partyChars, chests = getParty(), campChests()
+    if anyoneFighting(partyChars) then
         Convert.waiting = true
         return
     end
     Convert.waiting = false
-    local h = host()
+    local hostGuid = hostChar()
 
     -- transmog -> its source, following chains of copies of copies
-    local rows = Osi.DB_WW_TL_TransmogrificationStatsSources:Get(nil, nil) or {}
+    local dbRows = Osi.DB_WW_TL_TransmogrificationStatsSources:Get(nil, nil) or {}
     local srcOf = {}
-    for _, r in ipairs(rows) do
-        local s, t = uid(r[1]), uid(r[2])
-        if s and t then srcOf[t] = s end
+    for _, dbRow in ipairs(dbRows) do
+        local source, transmog = uid(dbRow[1]), uid(dbRow[2])
+        if source and transmog then srcOf[transmog] = source end
     end
-    local function realSource(t)
-        local s, seen = srcOf[t], { [t] = true }
-        while s and isTL(s) do
-            if seen[s] then return nil end
-            seen[s] = true
-            s = srcOf[s]
+    local function realSource(transmog)
+        local source, visited = srcOf[transmog], { [transmog] = true }
+        while source and isTLItem(source) do
+            if visited[source] then return nil end
+            visited[source] = true
+            source = srcOf[source]
         end
-        return s
+        return source
     end
 
     local jobs, skipped, claimed = {}, {}, {}
-    local list = {}
-    for t in pairs(srcOf) do
-        if Ext.Entity.Get(t) and keeper(t, chars, chests) then list[#list + 1] = t end
+    local transmogs = {}
+    for transmog in pairs(srcOf) do
+        if Ext.Entity.Get(transmog) and findKeeper(transmog, partyChars, chests) then transmogs[#transmogs + 1] = transmog end
     end
     -- worn ones first, they win a shared source
-    table.sort(list, function(a, b) return Osi.IsEquipped(a) > Osi.IsEquipped(b) end)
+    table.sort(transmogs, function(itemA, itemB) return Osi.IsEquipped(itemA) > Osi.IsEquipped(itemB) end)
 
-    for _, t in ipairs(list) do
-        local s = realSource(t)
-        local look = Make.look(t)
-        local tName = name(t)
-        local why
-        if not s or not Ext.Entity.Get(s) then
-            why = LC(h, "the item its stats came from is gone")
-        elseif not keeper(s, chars, chests) then
-            why = LC(h, "%s isn't with the party or in the camp chest anymore", name(s))
-        elseif claimed[s] then
-            why = LC(h, "it shares %s with another transmog that got it", name(s))
-        elseif Osi.IsEquipped(s) == 1 and (not fresh[t] or Osi.IsEquipped(t) == 1) then
-            why = LC(h, "someone is wearing the real %s", name(s))
-        elseif Osi.IsStoryItem(s) == 1 then
-            why = LC(h, "%s is a story item", name(s))
-        elseif not Ext.Stats.Get(Make.stats(s) or "") then
-            why = LC(h, "the stats of %s don't exist anymore", name(s))
-        elseif not look or not Ext.Template.GetTemplate(look) then
-            why = LC(h, "its look doesn't exist anymore")
-        elseif Make.slot(s) ~= Make.slot(t) then
-            why = LC(h, "%s goes in a different slot", name(s))
+    for _, transmog in ipairs(transmogs) do
+        local source = realSource(transmog)
+        local lookId = Make.look(transmog)
+        local tName = itemName(transmog)
+        local reason
+        if not source or not Ext.Entity.Get(source) then
+            reason = LC(hostGuid, "the item its stats came from is gone")
+        elseif not findKeeper(source, partyChars, chests) then
+            reason = LC(hostGuid, "%s isn't with the party or in the camp chest anymore", itemName(source))
+        elseif claimed[source] then
+            reason = LC(hostGuid, "it shares %s with another transmog that got it", itemName(source))
+        elseif Osi.IsEquipped(source) == 1 and (not fresh[transmog] or Osi.IsEquipped(transmog) == 1) then
+            reason = LC(hostGuid, "someone is wearing the real %s", itemName(source))
+        elseif Osi.IsStoryItem(source) == 1 then
+            reason = LC(hostGuid, "%s is a story item", itemName(source))
+        elseif not Ext.Stats.Get(Make.stats(source) or "") then
+            reason = LC(hostGuid, "the stats of %s don't exist anymore", itemName(source))
+        elseif not lookId or not Ext.Template.GetTemplate(lookId) then
+            reason = LC(hostGuid, "its look doesn't exist anymore")
+        elseif Make.slot(source) ~= Make.slot(transmog) then
+            reason = LC(hostGuid, "%s goes in a different slot", itemName(source))
         end
-        if why then
-            skipped[#skipped + 1] = tName .. ": " .. why
+        if reason then
+            skipped[#skipped + 1] = tName .. ": " .. reason
         else
-            claimed[s] = true
-            jobs[#jobs + 1] = { t = t, s = s, look = look }
+            claimed[source] = true
+            jobs[#jobs + 1] = { t = transmog, s = source, look = lookId }
         end
     end
 
     if #jobs == 0 then
-        tell({}, skipped, quiet)
-        cleanStatuses(chars)
+        tellPlayer({}, skipped, quiet)
+        cleanStatuses(partyChars)
         return
     end
 
     -- a restore point from right before the first conversion in this save
-    local mv = Ext.Vars.GetModVariables(ModuleUUID)
-    if not (mv.TrueTransmog and mv.TrueTransmog.saved) then
+    local modVars = Ext.Vars.GetModVariables(ModuleUUID)
+    if not (modVars.TrueTransmog and modVars.TrueTransmog.saved) then
         -- party outfits live in here too
-        local v = mv.TrueTransmog or {}
-        v.saved = true
-        mv.TrueTransmog = v
+        local ttVars = modVars.TrueTransmog or {}
+        ttVars.saved = true
+        modVars.TrueTransmog = ttVars
         Osi.AutoSave()
         Convert.busy = true
         Ext.Timer.WaitFor(5000, function()
@@ -206,59 +206,59 @@ function Convert.run(fresh)
     end
 
     Convert.busy = true
-    local done, left = {}, #jobs
+    local converted, remaining = {}, #jobs
     local function step()
-        left = left - 1
-        if left == 0 then
+        remaining = remaining - 1
+        if remaining == 0 then
             Convert.busy = false
             -- give Transmogrification Lite's unequip handling a moment first
-            Ext.Timer.WaitFor(1500, function() cleanStatuses(chars) end)
-            tell(done, skipped, quiet)
+            Ext.Timer.WaitFor(1500, function() cleanStatuses(partyChars) end)
+            tellPlayer(converted, skipped, quiet)
         end
     end
 
-    for _, j in ipairs(jobs) do
-        local t, s = j.t, j.s
-        local wearer = Osi.IsEquipped(t) == 1 and uid(Osi.GetFirstInventoryOwnerCharacter(t))
-            or (Osi.IsEquipped(s) == 1 and uid(Osi.GetFirstInventoryOwnerCharacter(s)))
+    for _, job in ipairs(jobs) do
+        local transmog, source = job.t, job.s
+        local wearer = Osi.IsEquipped(transmog) == 1 and uid(Osi.GetFirstInventoryOwnerCharacter(transmog))
+            or (Osi.IsEquipped(source) == 1 and uid(Osi.GetFirstInventoryOwnerCharacter(source)))
             or nil
-        local lt = Ext.Template.GetTemplate(j.look)
-        local lookName = lt and Ext.Loca.GetTranslatedString(lt.DisplayName.Handle.Handle) or "?"
-        local label = LC(h, "%s (looking like %s)", name(s), lookName)
+        local lookTemplate = Ext.Template.GetTemplate(job.look)
+        local lookName = lookTemplate and Ext.Loca.GetTranslatedString(lookTemplate.DisplayName.Handle.Handle) or "?"
+        local label = LC(hostGuid, "%s (looking like %s)", itemName(source), lookName)
         -- the source can be one of ours, then its template is only the old look
-        local sv = Ext.Entity.Get(s).Vars.TrueTransmog
-        local orig = sv and sv.orig or Make.tpl(s)
+        local sourceVars = Ext.Entity.Get(source).Vars.TrueTransmog
+        local original = sourceVars and sourceVars.orig or Make.tpl(source)
         -- one of ours still wears the old look, so it can't just go back on as it is
-        if j.look == orig and not (sv and sv.look ~= orig) or BLACKLIST[j.look] then
+        if job.look == original and not (sourceVars and sourceVars.look ~= original) or BLACKLIST[job.look] then
             -- transmogged to its own look, or to a quest item's look: the real one goes back on
             if wearer then
-                Osi.ToInventory(s, wearer, 1, 0, 0)
-                Ext.Timer.WaitFor(300, function() Osi.Equip(wearer, s) end)
+                Osi.ToInventory(source, wearer, 1, 0, 0)
+                Ext.Timer.WaitFor(300, function() Osi.Equip(wearer, source) end)
             end
-            Make.delete(t)
-            dropRows(t)
-            done[#done + 1] = name(s)
+            Make.delete(transmog)
+            dropRows(transmog)
+            converted[#converted + 1] = itemName(source)
             step()
         else
-            local n, text = Make.name(s)
+            local newName, itemText = Make.name(source)
             Make.add({
-                stats = Make.stats(s),
-                look = j.look,
-                orig = orig,
-                name = n,
-                text = text,
-                dye = Make.dyeOf(t),
-                ware = Make.isWare(t) or Make.isWare(s),
-                dest = wearer or uid(Osi.GetDirectInventoryOwner(t)),
+                stats = Make.stats(source),
+                look = job.look,
+                orig = original,
+                name = newName,
+                text = itemText,
+                dye = Make.dyeOf(transmog),
+                ware = Make.isWare(transmog) or Make.isWare(source),
+                dest = wearer or uid(Osi.GetDirectInventoryOwner(transmog)),
                 equip = wearer,
-                replace = { t, s },
+                replace = { transmog, source },
                 done = function()
-                    dropRows(t)
-                    done[#done + 1] = label
+                    dropRows(transmog)
+                    converted[#converted + 1] = label
                     step()
                 end,
                 fail = function(err)
-                    skipped[#skipped + 1] = LC(h, "%s: couldn't convert (%s)", name(t), err)
+                    skipped[#skipped + 1] = LC(hostGuid, "%s: couldn't convert (%s)", itemName(transmog), err)
                     step()
                 end,
             })
@@ -268,15 +268,15 @@ end
 
 -- Transmogrification Lite made a new one mid-game, let it finish its own setup first
 local fresh = {}
-pcall(Ext.Osiris.RegisterListener, "DB_WW_TL_TransmogrificationStatsSources", 2, "after", function(s, t)
-    t = uid(t)
-    if not t or not Convert.loaded then return end
-    fresh[t] = true
+pcall(Ext.Osiris.RegisterListener, "DB_WW_TL_TransmogrificationStatsSources", 2, "after", function(source, transmog)
+    transmog = uid(transmog)
+    if not transmog or not Convert.loaded then return end
+    fresh[transmog] = true
     Ext.Timer.WaitFor(2000, function()
         if not next(fresh) then return end
-        local f = fresh
+        local batch = fresh
         fresh = {}
-        Convert.run(f)
+        Convert.run(batch)
     end)
 end)
 

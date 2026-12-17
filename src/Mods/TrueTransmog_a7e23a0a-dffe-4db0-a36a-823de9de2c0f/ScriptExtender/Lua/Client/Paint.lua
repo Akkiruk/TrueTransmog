@@ -2,121 +2,121 @@
 Paint = {}
 
 function Paint.party()
-    local out = {}
-    for _, e in pairs(Ext.Entity.GetAllEntitiesWithComponent("PartyMember")) do
-        if e.ClientEquipmentVisuals then out[#out + 1] = e end
+    local members = {}
+    for _, entity in pairs(Ext.Entity.GetAllEntitiesWithComponent("PartyMember")) do
+        if entity.ClientEquipmentVisuals then members[#members + 1] = entity end
     end
-    return out
+    return members
 end
 
-local function materials(x)
-    local out = {}
-    for _, s in ipairs(x.SubVisuals) do
-        local v = s.Visual and s.Visual.Visual
-        for _, o in ipairs(v and v.ObjectDescs or {}) do
-            local m = o.Renderable and o.Renderable.ActiveMaterial
-            if m and m.Material then out[#out + 1] = m end
+local function materials(visual)
+    local mats = {}
+    for _, subVisual in ipairs(visual.SubVisuals) do
+        local resource = subVisual.Visual and subVisual.Visual.Visual
+        for _, objDesc in ipairs(resource and resource.ObjectDescs or {}) do
+            local material = objDesc.Renderable and objDesc.Renderable.ActiveMaterial
+            if material and material.Material then mats[#mats + 1] = material end
         end
     end
-    return out
+    return mats
 end
 
-local function worn(e, item)
-    for _, x in pairs(e.ClientEquipmentVisuals.Equipment) do
-        local it = x.Item
-        if it and it.Uuid and it.Uuid.EntityUuid == item then return x end
+local function findWorn(entity, itemGuid)
+    for _, visual in pairs(entity.ClientEquipmentVisuals.Equipment) do
+        local wornItem = visual.Item
+        if wornItem and wornItem.Uuid and wornItem.Uuid.EntityUuid == itemGuid then return visual end
     end
 end
 
 -- channel -> colour on screen now, and the channels where parts of the piece disagree
-function Paint.read(x)
-    local out, mixed = {}, {}
-    for _, m in ipairs(materials(x)) do
-        for _, p in ipairs(m.Material.Parameters.Vector3Parameters) do
-            local n = p.ParameterName
-            local v = Colors.dyeable(n) and m:GetVector3(n)
-            local have = v and out[n]
-            if have then
-                for i = 1, 3 do if math.abs(have[i] - v[i]) > 0.002 then mixed[n] = true end end
-            elseif v then
-                out[n] = { v[1], v[2], v[3] }
+function Paint.read(visual)
+    local colors, mixed = {}, {}
+    for _, material in ipairs(materials(visual)) do
+        for _, param in ipairs(material.Material.Parameters.Vector3Parameters) do
+            local paramName = param.ParameterName
+            local value = Colors.dyeable(paramName) and material:GetVector3(paramName)
+            local existing = value and colors[paramName]
+            if existing then
+                for i = 1, 3 do if math.abs(existing[i] - value[i]) > 0.002 then mixed[paramName] = true end end
+            elseif value then
+                colors[paramName] = { value[1], value[2], value[3] }
             end
         end
     end
-    return out, mixed
+    return colors, mixed
 end
 
 -- while the wardrobe blinks parts of a piece: { item = uuid, cols = { channel = real colour } }
 Paint.hold = nil
 
-function Paint.get(char, item)
-    local e = Ext.Entity.Get(char)
-    local x = e and e.ClientEquipmentVisuals and worn(e, item)
-    if not x or #x.SubVisuals == 0 then return nil end
-    local out, mixed = Paint.read(x)
+function Paint.get(charGuid, itemGuid)
+    local entity = Ext.Entity.Get(charGuid)
+    local visual = entity and entity.ClientEquipmentVisuals and findWorn(entity, itemGuid)
+    if not visual or #visual.SubVisuals == 0 then return nil end
+    local colors, mixed = Paint.read(visual)
     -- the red and white on screen isn't its colour
-    local h = Paint.hold
-    if h and h.item == item then
-        for n, v in pairs(h.cols) do out[n] = v end
+    local holding = Paint.hold
+    if holding and holding.item == itemGuid then
+        for paramName, value in pairs(holding.cols) do colors[paramName] = value end
     end
-    return out, mixed
+    return colors, mixed
 end
 
-function Paint.set(x, params)
-    for _, m in ipairs(materials(x)) do
-        for _, p in ipairs(m.Material.Parameters.Vector3Parameters) do
-            local v = params[p.ParameterName]
-            if v and Colors.dyeable(p.ParameterName) then m:SetVector3(p.ParameterName, v) end
+function Paint.set(visual, params)
+    for _, material in ipairs(materials(visual)) do
+        for _, param in ipairs(material.Material.Parameters.Vector3Parameters) do
+            local value = params[param.ParameterName]
+            if value and Colors.dyeable(param.ParameterName) then material:SetVector3(param.ParameterName, value) end
         end
     end
 end
 
-function Paint.item(item, params)
-    for _, e in ipairs(Paint.party()) do
-        local x = worn(e, item)
-        if x then Paint.set(x, params) end
+function Paint.item(itemGuid, params)
+    for _, entity in ipairs(Paint.party()) do
+        local visual = findWorn(entity, itemGuid)
+        if visual then Paint.set(visual, params) end
     end
 end
 
 -- Colours that don't come from the item or its dye, so something else painted them on.
-function Paint.odd(x)
-    local item, out = x.Item, {}
-    if not item or not item.GameObjectVisual then return out end
-    local want = item.ItemDye and Colors.params(item.ItemDye.Color) or Colors.natural(item.GameObjectVisual.RootTemplateId)
-    for _, m in ipairs(materials(x)) do
-        for _, p in ipairs(m.Material.Parameters.Vector3Parameters) do
-            local n = p.ParameterName
-            local v = Colors.dyeable(n) and not out[n] and m:GetVector3(n)
-            local w = want[n] or p.Value
-            for i = 1, v and 3 or 0 do
-                if math.abs(v[i] - w[i]) > 0.01 then out[n] = { v[1], v[2], v[3] } end
+function Paint.odd(visual)
+    local itemEntity, extra = visual.Item, {}
+    if not itemEntity or not itemEntity.GameObjectVisual then return extra end
+    local wanted = itemEntity.ItemDye and Colors.params(itemEntity.ItemDye.Color) or Colors.natural(itemEntity.GameObjectVisual.RootTemplateId)
+    for _, material in ipairs(materials(visual)) do
+        for _, param in ipairs(material.Material.Parameters.Vector3Parameters) do
+            local paramName = param.ParameterName
+            local value = Colors.dyeable(paramName) and not extra[paramName] and material:GetVector3(paramName)
+            local target = wanted[paramName] or param.Value
+            for i = 1, value and 3 or 0 do
+                if math.abs(value[i] - target[i]) > 0.01 then extra[paramName] = { value[1], value[2], value[3] } end
             end
         end
     end
-    return out
+    return extra
 end
 
 -- gear that was drawn before the host said what's in our presets
-local function catchUp(list)
-    for _, e in ipairs(Paint.party()) do
-        for _, x in pairs(e.ClientEquipmentVisuals.Equipment) do
-            local d = x.Item and x.Item.ItemDye
-            local n = d and Colors.slot(d.Color)
-            if n and list[n] then Paint.set(x, Colors.params(d.Color)) end
+local function catchUp(presets)
+    for _, entity in ipairs(Paint.party()) do
+        for _, visual in pairs(entity.ClientEquipmentVisuals.Equipment) do
+            local itemDye = visual.Item and visual.Item.ItemDye
+            local slotNum = itemDye and Colors.slot(itemDye.Color)
+            if slotNum and presets[slotNum] then Paint.set(visual, Colors.params(itemDye.Color)) end
         end
     end
 end
 
-local function got(data)
+local function onColors(data)
     if type(data) ~= "table" then return end
-    local list = {}
-    for n, dye in pairs(type(data.list) == "table" and data.list or {}) do list[tonumber(n)] = dye end
+    local presets = {}
+    for slotNum, dye in pairs(type(data.list) == "table" and data.list or {}) do presets[tonumber(slotNum)] = dye end
     if data.all then
-        Colors.fillAll(list)
-        return catchUp(list)
+        Colors.fillAll(presets)
+        return catchUp(presets)
     end
-    for n, dye in pairs(list) do Colors.fill(n, dye) end
-    if next(list) then catchUp(list) end
+    for slotNum, dye in pairs(presets) do Colors.fill(slotNum, dye) end
+    if next(presets) then catchUp(presets) end
     if data.item and data.dye then
         -- a new dye on the item that's blinking, what the blink remembered is stale now
         if Paint.hold and Paint.hold.item == data.item then Paint.hold = nil end
@@ -124,8 +124,8 @@ local function got(data)
     end
 end
 
-Net.Colors:SetHandler(got)
+Net.Colors:SetHandler(onColors)
 
-Ext.Events.GameStateChanged:Subscribe(function(e)
-    if tostring(e.ToState) == "Running" then Net.Colors:RequestToServer({}, got) end
+Ext.Events.GameStateChanged:Subscribe(function(event)
+    if tostring(event.ToState) == "Running" then Net.Colors:RequestToServer({}, onColors) end
 end)

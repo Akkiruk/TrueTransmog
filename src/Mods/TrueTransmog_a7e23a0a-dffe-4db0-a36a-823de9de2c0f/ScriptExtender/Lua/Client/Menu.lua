@@ -28,19 +28,19 @@ local function openMenu()
     end
 end
 
-local function lineOf(node)
-    for i = 1, node.VisualChildrenCount do
-        local kid = node:VisualChild(i)
-        if kid.Type == "ls.ContextMenuItem" then
-            if kid:GetProperty("DataContext").ActionId == ID then return kid end
+local function lineOf(uiNode)
+    for i = 1, uiNode.VisualChildrenCount do
+        local child = uiNode:VisualChild(i)
+        if child.Type == "ls.ContextMenuItem" then
+            if child:GetProperty("DataContext").ActionId == ID then return child end
         else
-            local found = lineOf(kid)
+            local found = lineOf(child)
             if found then return found end
         end
     end
 end
 
-local function add(list)
+local function addLines(entries)
     if not registered then
         Ext.UI.RegisterType("TrueTransmog_MenuLine", {
             Header = { Type = "String" }, ActionId = { Type = "UInt32" }, EncumbranceStateWarning = { Type = "String" },
@@ -54,53 +54,53 @@ local function add(list)
     line.EncumbranceStateWarning = "None"
     line.IsEnabled = true
     line.IsLegal = true
-    list[#list + 1] = line
+    entries[#entries + 1] = line
 end
 
-local function inCombat(char)
-    local e = Ext.Entity.Get(char)
-    local part = e and e.CombatParticipant
-    return part and part.CombatHandle ~= nil
+local function inCombat(charGuid)
+    local entity = Ext.Entity.Get(charGuid)
+    local participant = entity and entity.CombatParticipant
+    return participant and participant.CombatHandle ~= nil
 end
 
 -- returns true once there's nothing left to do
 local function tryAdd()
     local menu = openMenu()
-    local worn = menu and menu:GetProperty("DataContext")
-    if not worn then return false end
-    if worn.Type ~= "ls.VMEquipmentSlot" then return true end
-    local slot, owner = SLOT[tostring(worn.SlotType)], worn.Item and worn.Item.EquippedBy
-    if not slot or not owner or inCombat(owner.EntityUUID) then return true end
-    local char = owner.EntityUUID
+    local wornSlot = menu and menu:GetProperty("DataContext")
+    if not wornSlot then return false end
+    if wornSlot.Type ~= "ls.VMEquipmentSlot" then return true end
+    local slotName, owner = SLOT[tostring(wornSlot.SlotType)], wornSlot.Item and wornSlot.Item.EquippedBy
+    if not slotName or not owner or inCombat(owner.EntityUUID) then return true end
+    local charGuid = owner.EntityUUID
 
     -- every screen points at the same player, and the menu won't hand over its list itself
-    local list = Ext.UI.GetRoot():Find("ContentRoot"):VisualChild(1).DataContext.CurrentPlayer.TargetActions
-    if #list == 0 then return false end
-    if list[#list].ActionId ~= ID then
-        add(list)
+    local menuRows = Ext.UI.GetRoot():Find("ContentRoot"):VisualChild(1).DataContext.CurrentPlayer.TargetActions
+    if #menuRows == 0 then return false end
+    if menuRows[#menuRows].ActionId ~= ID then
+        addLines(menuRows)
         return false
     end
     local line = lineOf(menu)
     if not line then return false end
     if hook then line:Unsubscribe(hook) end
     hook = line:Subscribe("PreviewMouseLeftButtonUp", function()
-        Ext.Timer.WaitFor(50, function() OpenWardrobe(char, slot) end)
+        Ext.Timer.WaitFor(50, function() OpenWardrobe(charGuid, slotName) end)
     end)
     return true
 end
 
 -- the menu takes a few frames to open and fill
-local function watch(mine, left)
+local function watch(mine, remaining)
     Ext.UI.Defer(function()
         if mine ~= round then return end
-        local ok, done = pcall(tryAdd)
-        if not ok then return Ext.Utils.PrintWarning("[TrueTransmog] right-click menu: " .. tostring(done)) end
-        if not done and left > 0 then watch(mine, left - 1) end
+        local ok, added = pcall(tryAdd)
+        if not ok then return Ext.Utils.PrintWarning("[TrueTransmog] right-click menu: " .. tostring(added)) end
+        if not added and remaining > 0 then watch(mine, remaining - 1) end
     end)
 end
 
-Ext.Events.MouseButtonInput:Subscribe(function(e)
-    if e.Button ~= 3 or e.Pressed then return end
+Ext.Events.MouseButtonInput:Subscribe(function(event)
+    if event.Button ~= 3 or event.Pressed then return end
     round = round + 1
     watch(round, 30)
 end)

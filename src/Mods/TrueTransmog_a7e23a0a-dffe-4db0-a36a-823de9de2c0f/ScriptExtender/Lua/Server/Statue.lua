@@ -10,45 +10,45 @@ local NUDE = "WYR_Circus_Sculptor_Event_RequestedNude_9e96d82d-44b6-4135-aac8-b3
 local NULL = "NULL_00000000-0000-0000-0000-000000000000"
 
 -- the statue is of whoever bought it. pcall since a campaign without the act 3 story has no such database
-function Statue.of(c)
-    local ok, rows = pcall(function() return Osi.DB_WYR_Circus_StatueSentToCamp:Get(nil) end)
+function Statue.of(charGuid)
+    local ok, dbRows = pcall(function() return Osi.DB_WYR_Circus_StatueSentToCamp:Get(nil) end)
     if not ok or not Ext.Entity.Get(DUMMY) then return false end
-    for _, r in ipairs(rows or {}) do
-        if uid(r[1]) == c then return true end
+    for _, dbRow in ipairs(dbRows or {}) do
+        if uid(dbRow[1]) == charGuid then return true end
     end
     return false
 end
 
 -- the wardrobe's slots plus jewellery, the copy takes those too
 local ALL = { "Amulet", "Ring", "Ring2" }
-for _, s in ipairs(SLOTS) do ALL[#ALL + 1] = s end
+for _, slotName in ipairs(SLOTS) do ALL[#ALL + 1] = slotName end
 
-local function worn()
-    local out = {}
-    for _, slot in ipairs(ALL) do
-        local g = uid(Osi.GetEquippedItem(DUMMY, slot))
-        if g then out[g] = true end
+local function wornItems()
+    local items = {}
+    for _, slotName in ipairs(ALL) do
+        local itemGuid = uid(Osi.GetEquippedItem(DUMMY, slotName))
+        if itemGuid then items[itemGuid] = true end
     end
-    return out
+    return items
 end
 
-function Statue.update(c, done)
-    local old = worn()
-    Osi.Transform(DUMMY, c, RULE)
+function Statue.update(charGuid, onDone)
+    local before = wornItems()
+    Osi.Transform(DUMMY, charGuid, RULE)
     if Osi.GetFlag(NUDE, NULL) ~= 1 then
-        Osi.CopyCharacterEquipment(DUMMY, c)
+        Osi.CopyCharacterEquipment(DUMMY, charGuid)
     end
     Osi.PROC_SetArmourSet(DUMMY, Osi.GetFlag(VANITY, NULL) == 1 and 1 or 0)
     Osi.ApplyStatus(DUMMY, "WYR_CIRCUS_STATUE_PETRIFIED", -1.0)
     Osi.ApplyStatus(DUMMY, "WYR_CIRCUS_STATUEVISAGE", -1.0)
     -- the copies it wore before are its own, nobody else can get at them
     Ext.Timer.WaitFor(1000, function()
-        local now = worn()
-        for g in pairs(old) do
-            if not now[g] and Ext.Entity.Get(g) and uid(Osi.GetInventoryOwner(g) or "") == DUMMY then
-                Osi.RequestDelete(g)
+        local after = wornItems()
+        for itemGuid in pairs(before) do
+            if not after[itemGuid] and Ext.Entity.Get(itemGuid) and uid(Osi.GetInventoryOwner(itemGuid) or "") == DUMMY then
+                Osi.RequestDelete(itemGuid)
             end
         end
-        done()
+        onDone()
     end)
 end

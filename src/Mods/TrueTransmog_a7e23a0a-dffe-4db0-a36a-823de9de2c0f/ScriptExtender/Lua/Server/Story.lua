@@ -8,15 +8,15 @@ Story = {}
 Story.ok = {}
 Story.held = {}
 
-local function inDatabases(item)
-    for _, d in ipairs(STORY_DBS) do
-        local name, n = d[1], d[2]
-        local ok, rows = pcall(function() return Osi[name]:Get(table.unpack({}, 1, n)) end)
-        if ok and type(rows) == "table" then
-            for _, row in ipairs(rows) do
-                for i = 1, n do
-                    local v = row[i]
-                    if type(v) == "string" and #v >= 36 and v:sub(-36) == item then return name end
+local function inDatabases(itemGuid)
+    for _, entry in ipairs(STORY_DBS) do
+        local dbName, argCount = entry[1], entry[2]
+        local ok, dbRows = pcall(function() return Osi[dbName]:Get(table.unpack({}, 1, argCount)) end)
+        if ok and type(dbRows) == "table" then
+            for _, dbRow in ipairs(dbRows) do
+                for i = 1, argCount do
+                    local value = dbRow[i]
+                    if type(value) == "string" and #value >= 36 and value:sub(-36) == itemGuid then return dbName end
                 end
             end
         end
@@ -25,12 +25,12 @@ end
 
 -- Copies used to pick up the story flag from their look's template, so only trust it on our
 -- copies when we wrote it down, or when the look itself isn't a story template.
-function Story.real(item)
-    if Osi.IsStoryItem(item) ~= 1 then return false end
-    local v = Ext.Entity.Get(item).Vars.TrueTransmog
-    if not v then return true end
-    if v.story ~= nil then return v.story end
-    local ok, flag = pcall(function() return Ext.Template.GetTemplate(Make.tpl(item)).StoryItem end)
+function Story.real(itemGuid)
+    if Osi.IsStoryItem(itemGuid) ~= 1 then return false end
+    local ttVars = Ext.Entity.Get(itemGuid).Vars.TrueTransmog
+    if not ttVars then return true end
+    if ttVars.story ~= nil then return ttVars.story end
+    local ok, flag = pcall(function() return Ext.Template.GetTemplate(Make.tpl(itemGuid)).StoryItem end)
     return not (ok and flag == true)
 end
 
@@ -38,27 +38,27 @@ end
 -- is true when it's only a story database holding it: those don't always get cleaned up after
 -- the quest (Night Walkers on some evil runs), so the player gets to decide.
 -- fresh skips the cache, for swaps nobody asked for (restore, Keep my look give-back)
-function Story.why(item, c, fresh)
-    if not Story.real(item) then return end
-    local v = Ext.Entity.Get(item).Vars.TrueTransmog
-    if BLACKLIST[Make.tpl(item) or ""] or (v and BLACKLIST[v.orig or ""]) or STORY_NAMED:find(item, 1, true) then
-        return LC(c, "that one's part of a quest, it can't be transmogrified")
+function Story.why(itemGuid, charGuid, fresh)
+    if not Story.real(itemGuid) then return end
+    local ttVars = Ext.Entity.Get(itemGuid).Vars.TrueTransmog
+    if BLACKLIST[Make.tpl(itemGuid) or ""] or (ttVars and BLACKLIST[ttVars.orig or ""]) or STORY_NAMED:find(itemGuid, 1, true) then
+        return LC(charGuid, "that one's part of a quest, it can't be transmogrified")
     end
-    if Story.ok[item] and not fresh then return end
+    if Story.ok[itemGuid] and not fresh then return end
     -- the window asks for every worn slot on each refresh, a scan is ~25 ms, so held ones stay held a few seconds
     local now = Ext.Utils.MonotonicTime()
-    local last = Story.held[item]
-    local db = not fresh and last and last.till > now and last.db
-    if not db then
-        db = inDatabases(item)
-        if db then
-            Story.held[item] = { db = db, till = now + 10000 }
-            Ext.Utils.Print("[TrueTransmog] story item held by " .. db .. ": " .. item)
+    local last = Story.held[itemGuid]
+    local dbName = not fresh and last and last.till > now and last.db
+    if not dbName then
+        dbName = inDatabases(itemGuid)
+        if dbName then
+            Story.held[itemGuid] = { db = dbName, till = now + 10000 }
+            Ext.Utils.Print("[TrueTransmog] story item held by " .. dbName .. ": " .. itemGuid)
         end
     end
-    if not db then
-        Story.ok[item] = true
+    if not dbName then
+        Story.ok[itemGuid] = true
     else
-        return LC(c, "the story is still keeping track of that one, try again after its quest"), true
+        return LC(charGuid, "the story is still keeping track of that one, try again after its quest"), true
     end
 end

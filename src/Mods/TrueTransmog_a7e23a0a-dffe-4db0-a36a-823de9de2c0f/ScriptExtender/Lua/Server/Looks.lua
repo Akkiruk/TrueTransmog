@@ -15,121 +15,121 @@ local JUNK = { "DO_NOT_USE", "^TimelineTemplate", "^CINE_", "^QUEST_", "Placehol
 -- few bodies on purpose, the wardrobe's body filter sorts those out.
 local MIN_BODIES = 10
 
-local function bodies(t)
-    local n = 0
-    pcall(function() for _ in pairs(t.Equipment.Visuals) do n = n + 1 end end)
-    return n
+local function countBodies(template)
+    local count = 0
+    pcall(function() for _ in pairs(template.Equipment.Visuals) do count = count + 1 end end)
+    return count
 end
 
-local function hasModel(t)
-    local ok, v = pcall(function() return t.VisualTemplate end)
-    return ok and v ~= nil and tostring(v) ~= ""
+local function hasModel(template)
+    local ok, visual = pcall(function() return template.VisualTemplate end)
+    return ok and visual ~= nil and tostring(visual) ~= ""
 end
 
-local function nameOf(t)
-    local h = t.DisplayName and t.DisplayName.Handle and t.DisplayName.Handle.Handle
-    local s = h and Ext.Loca.GetTranslatedString(h) or ""
-    return s
+local function nameOf(template)
+    local handle = template.DisplayName and template.DisplayName.Handle and template.DisplayName.Handle.Handle
+    local displayName = handle and Ext.Loca.GetTranslatedString(handle) or ""
+    return displayName
 end
 
-local seen = {}
+local seenKeys = {}
 
-local function model(t)
-    local v = {}
+local function modelKey(template)
+    local visuals = {}
     pcall(function()
-        for _, list in pairs(t.Equipment.Visuals) do
-            for _, r in pairs(list) do v[#v + 1] = tostring(r) end
+        for _, visualList in pairs(template.Equipment.Visuals) do
+            for _, resource in pairs(visualList) do visuals[#visuals + 1] = tostring(resource) end
         end
     end)
-    table.sort(v)
-    local ok, vt = pcall(function() return tostring(t.VisualTemplate) end)
-    return table.concat(v, ",") .. (ok and vt or "")
+    table.sort(visuals)
+    local ok, visualTpl = pcall(function() return tostring(template.VisualTemplate) end)
+    return table.concat(visuals, ",") .. (ok and visualTpl or "")
 end
 
-local function add(kind, id, t)
-    if not kind or Looks.ok[id] then return end
-    t = t or Ext.Template.GetTemplate(id)
+local function addLook(lookKind, templateId, template)
+    if not lookKind or Looks.ok[templateId] then return end
+    template = template or Ext.Template.GetTemplate(templateId)
     -- vanilla looks we have no safe copy of stay out
-    if not t or BLACKLIST[id] or not Make.build(id) or Make.conjuredLook(id) then return end
+    if not template or BLACKLIST[templateId] or not Make.build(templateId) or Make.conjuredLook(templateId) then return end
     -- same name, icon and model is the same look (TL's and mods' copies), only keep one.
     -- A mod's recolour often keeps the name and icon, so the model has to match too
-    local key = kind .. "|" .. nameOf(t) .. "|" .. tostring(t.Icon) .. "|" .. model(t)
-    if seen[key] then return end
-    seen[key] = true
-    Looks.ok[id] = kind
-    table.insert(Looks.bySlot[kind], id)
+    local dedupeKey = lookKind .. "|" .. nameOf(template) .. "|" .. tostring(template.Icon) .. "|" .. modelKey(template)
+    if seenKeys[dedupeKey] then return end
+    seenKeys[dedupeKey] = true
+    Looks.ok[templateId] = lookKind
+    table.insert(Looks.bySlot[lookKind], templateId)
 end
 
 -- the list a template's look belongs in, nil if it isn't a look
-function Looks.kindOfStats(st)
+function Looks.kindOfStats(statEntry)
     -- only gear has a Slot, asking anything else spams the SE console
-    if not st or (st.ModifierList ~= "Weapon" and st.ModifierList ~= "Armor") then return nil end
-    local slot = st.Slot or ""
-    if st.ModifierList == "Weapon" then return KIND[slot] end
-    if slot == "Melee Offhand Weapon" then return "Shield" end
-    return KIND[slot]
+    if not statEntry or (statEntry.ModifierList ~= "Weapon" and statEntry.ModifierList ~= "Armor") then return nil end
+    local slotName = statEntry.Slot or ""
+    if statEntry.ModifierList == "Weapon" then return KIND[slotName] end
+    if slotName == "Melee Offhand Weapon" then return "Shield" end
+    return KIND[slotName]
 end
 
-local function wanted(t)
-    if t.TemplateType ~= "item" then return nil end
-    local name = tostring(t.Name)
-    for _, p in ipairs(JUNK) do
-        if name:find(p) then return nil end
+local function wantedKind(template)
+    if template.TemplateType ~= "item" then return nil end
+    local templateName = tostring(template.Name)
+    for _, pattern in ipairs(JUNK) do
+        if templateName:find(pattern) then return nil end
     end
-    local st = t.Stats ~= "" and Ext.Stats.Get(t.Stats)
-    local kind = Looks.kindOfStats(st)
-    if not kind or nameOf(t) == "" then return nil end
-    if BODY[st.Slot] then
-        if bodies(t) < (Make.vanilla(t.Id) and MIN_BODIES or 1) then return nil end
-    elseif not hasModel(t) then
+    local statEntry = template.Stats ~= "" and Ext.Stats.Get(template.Stats)
+    local lookKind = Looks.kindOfStats(statEntry)
+    if not lookKind or nameOf(template) == "" then return nil end
+    if BODY[statEntry.Slot] then
+        if countBodies(template) < (Make.vanilla(template.Id) and MIN_BODIES or 1) then return nil end
+    elseif not hasModel(template) then
         return nil
     end
-    return kind
+    return lookKind
 end
 
 -- which list the piece worn in a slot picks from
-function Looks.kindOf(slot, item)
-    if slot == "Melee Offhand Weapon" and item then
-        local st = Ext.Stats.Get(Make.stats(item) or "")
-        if st and st.ModifierList == "Armor" then return "Shield" end
+function Looks.kindOf(slotName, itemGuid)
+    if slotName == "Melee Offhand Weapon" and itemGuid then
+        local statEntry = Ext.Stats.Get(Make.stats(itemGuid) or "")
+        if statEntry and statEntry.ModifierList == "Armor" then return "Shield" end
     end
-    return KIND[slot]
+    return KIND[slotName]
 end
 
-local function scan()
-    for id, t in pairs(Ext.Template.GetAllRootTemplates()) do
-        local ok, kind = pcall(wanted, t)
-        if ok and kind then add(kind, id, t) end
+local function scanTemplates()
+    for templateId, template in pairs(Ext.Template.GetAllRootTemplates()) do
+        local ok, lookKind = pcall(wantedKind, template)
+        if ok and lookKind then addLook(lookKind, templateId, template) end
     end
 end
 
 -- Mods sometimes give one model a second stats entry for another slot (the Dryad crowns are
 -- a cloak and a hat). The template only names one of them, so the look goes in both lists.
 local function otherSlots()
-    for _, name in ipairs(Ext.Stats.GetStats("Armor")) do
-        local st = Ext.Stats.Get(name)
-        local id = st and BODY[st.Slot] and uid(st.RootTemplate or "")
-        if id and Make.vanilla(id) then id = nil end
-        local kind = id and Looks.ok[id] and Looks.kindOfStats(st)
-        if kind and kind ~= Looks.ok[id] and not (Looks.also[id] or {})[kind] then
-            Looks.also[id] = Looks.also[id] or {}
-            Looks.also[id][kind] = true
-            table.insert(Looks.bySlot[kind], id)
+    for _, statName in ipairs(Ext.Stats.GetStats("Armor")) do
+        local statEntry = Ext.Stats.Get(statName)
+        local templateId = statEntry and BODY[statEntry.Slot] and uid(statEntry.RootTemplate or "")
+        if templateId and Make.vanilla(templateId) then templateId = nil end
+        local lookKind = templateId and Looks.ok[templateId] and Looks.kindOfStats(statEntry)
+        if lookKind and lookKind ~= Looks.ok[templateId] and not (Looks.also[templateId] or {})[lookKind] then
+            Looks.also[templateId] = Looks.also[templateId] or {}
+            Looks.also[templateId][lookKind] = true
+            table.insert(Looks.bySlot[lookKind], templateId)
         end
     end
 end
 
 local function fromTL()
     if not Ext.Mod.IsModLoaded("8b3a27a9-d140-2d08-6aae-aea20029bcbf") then return end
-    for _, r in ipairs(Osi.DB_WW_TL_ArmorComponents:Get(nil, nil, nil, nil, nil, nil, nil, nil) or {}) do
-        add(KIND[r[6] or ""], uid(r[1]))
+    for _, dbRow in ipairs(Osi.DB_WW_TL_ArmorComponents:Get(nil, nil, nil, nil, nil, nil, nil, nil) or {}) do
+        addLook(KIND[dbRow[6] or ""], uid(dbRow[1]))
     end
 end
 
 function Looks.build()
-    Looks.bySlot, Looks.ok, Looks.also, seen = {}, {}, {}, {}
-    for _, k in ipairs(KINDS) do Looks.bySlot[k] = {} end
-    scan()
+    Looks.bySlot, Looks.ok, Looks.also, seenKeys = {}, {}, {}, {}
+    for _, lookKind in ipairs(KINDS) do Looks.bySlot[lookKind] = {} end
+    scanTemplates()
     pcall(otherSlots)
     fromTL()
 end
@@ -142,26 +142,26 @@ end
 function Looks.dump()
     -- slow, so only where the file that asks for it is
     if not Ext.IO.LoadFile("TrueTransmog/dump.txt") then return end
-    local all, cand = {}, {}
-    for id, t in pairs(Ext.Template.GetAllRootTemplates()) do
+    local allLooks, candidates = {}, {}
+    for templateId, template in pairs(Ext.Template.GetAllRootTemplates()) do
         pcall(function()
-            if t.TemplateType ~= "item" or t.Stats == "" then return end
-            local st = Ext.Stats.Get(t.Stats)
-            if not st or (st.ModifierList ~= "Armor" and st.ModifierList ~= "Weapon") then return end
-            all[#all + 1] = id .. "\t" .. tostring(t.Name)
-            if id == HIDE or wanted(t) then
-                local folder = tostring(t.FileName):match("/Data/Public/([^/]+)/") or "?"
-                cand[#cand + 1] = table.concat({ id, tostring(t.Name), tostring(t.Stats), folder }, "\t")
+            if template.TemplateType ~= "item" or template.Stats == "" then return end
+            local statEntry = Ext.Stats.Get(template.Stats)
+            if not statEntry or (statEntry.ModifierList ~= "Armor" and statEntry.ModifierList ~= "Weapon") then return end
+            allLooks[#allLooks + 1] = templateId .. "\t" .. tostring(template.Name)
+            if templateId == HIDE or wantedKind(template) then
+                local folder = tostring(template.FileName):match("/Data/Public/([^/]+)/") or "?"
+                candidates[#candidates + 1] = table.concat({ templateId, tostring(template.Name), tostring(template.Stats), folder }, "\t")
             end
         end)
     end
-    Ext.IO.SaveFile("TrueTransmog/armour_templates.txt", table.concat(all, "\n"))
-    Ext.IO.SaveFile("TrueTransmog/look_candidates.txt", table.concat(cand, "\n"))
+    Ext.IO.SaveFile("TrueTransmog/armour_templates.txt", table.concat(allLooks, "\n"))
+    Ext.IO.SaveFile("TrueTransmog/look_candidates.txt", table.concat(candidates, "\n"))
 end
 
-function Looks.allowed(kind, id)
+function Looks.allowed(lookKind, lookId)
     if not Looks.bySlot then Looks.build() end
-    return id == HIDE or Looks.ok[id] == kind or (Looks.also[id] or {})[kind] == true
+    return lookId == HIDE or Looks.ok[lookId] == lookKind or (Looks.also[lookId] or {})[lookKind] == true
 end
 
 function Looks.list()

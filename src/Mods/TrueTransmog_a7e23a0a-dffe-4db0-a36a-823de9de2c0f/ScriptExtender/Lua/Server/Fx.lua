@@ -2,9 +2,9 @@
 -- one stack, so a new one replaces the old, and they sit on the item or the character.
 Fx = {}
 
-function Fx.of(g)
-    for _, f in ipairs(FX) do
-        if Osi.HasActiveStatus(g, f.id) == 1 then return f.id end
+function Fx.of(itemGuid)
+    for _, effect in ipairs(FX) do
+        if Osi.HasActiveStatus(itemGuid, effect.id) == 1 then return effect.id end
     end
 end
 
@@ -17,69 +17,69 @@ end
 Fx.noGlow = noGlow
 
 -- not kept in the save, it goes back on every load. Without TT the glow just comes back
-local function setEffect(name, effect)
-    local st = Ext.Stats.Get(name)
-    if not st then return end
-    st.StatusEffect = effect
-    st:Sync(false)
+local function setEffect(statusName, effect)
+    local statEntry = Ext.Stats.Get(statusName)
+    if not statEntry then return end
+    statEntry.StatusEffect = effect
+    statEntry:Sync(false)
 end
 
 -- An effect already showing stays until the status goes on again. Taking it off and putting it
 -- back from here would cut it loose from whatever gave it (an amulet's aura would stay forever),
 -- so that's left to the player or the next load.
 
-function Fx.hideGlow(name, hide)
-    local st = Ext.Stats.Get(name or "")
-    if not st or st.ModifierList ~= "StatusData" or FX_OK[name] then return end
-    local list = noGlow()
-    if hide and not list[name] then
-        if st.StatusEffect == "" then return end
-        list[name] = st.StatusEffect
-        setEffect(name, "")
-    elseif not hide and list[name] then
-        setEffect(name, list[name])
-        list[name] = nil
+function Fx.hideGlow(statusName, hide)
+    local statEntry = Ext.Stats.Get(statusName or "")
+    if not statEntry or statEntry.ModifierList ~= "StatusData" or FX_OK[statusName] then return end
+    local hidden = noGlow()
+    if hide and not hidden[statusName] then
+        if statEntry.StatusEffect == "" then return end
+        hidden[statusName] = statEntry.StatusEffect
+        setEffect(statusName, "")
+    elseif not hide and hidden[statusName] then
+        setEffect(statusName, hidden[statusName])
+        hidden[statusName] = nil
     else
         return
     end
-    Ext.Vars.GetModVariables(ModuleUUID).TrueTransmog_NoGlow = list
-    Net.Glow:Broadcast(list)
+    Ext.Vars.GetModVariables(ModuleUUID).TrueTransmog_NoGlow = hidden
+    Net.Glow:Broadcast(hidden)
 end
 
 -- clients load their own stats, they ask once they're in
 Net.Glow:SetRequestHandler(function() return noGlow() end)
 
 -- statuses on this character that glow, or did before someone hid it
-function Fx.glows(c)
-    local hidden, out, seen = noGlow(), {}, {}
-    local e = Ext.Entity.Get(c)
-    local list = e and e.StatusContainer and e.StatusContainer.Statuses or {}
-    for _, name in pairs(list) do
-        name = tostring(name)
-        local st = not seen[name] and not FX_OK[name] and Ext.Stats.Get(name)
-        seen[name] = true
-        if st and (hidden[name] or st.StatusEffect ~= "") then
-            out[#out + 1] = { id = name, name = st.DisplayName, hidden = hidden[name] ~= nil }
+function Fx.glows(charGuid)
+    local hidden, out, seenIds = noGlow(), {}, {}
+    local entity = Ext.Entity.Get(charGuid)
+    local statuses = entity and entity.StatusContainer and entity.StatusContainer.Statuses or {}
+    for _, statusName in pairs(statuses) do
+        statusName = tostring(statusName)
+        local statEntry = not seenIds[statusName] and not FX_OK[statusName] and Ext.Stats.Get(statusName)
+        seenIds[statusName] = true
+        if statEntry and (hidden[statusName] or statEntry.StatusEffect ~= "") then
+            out[#out + 1] = { id = statusName, name = statEntry.DisplayName, hidden = hidden[statusName] ~= nil }
         end
     end
     -- hidden ones stay listed even when they're not on anyone, or there'd be no way back
-    for name in pairs(hidden) do
-        local st = not seen[name] and Ext.Stats.Get(name)
-        if st then out[#out + 1] = { id = name, name = st.DisplayName, hidden = true } end
+    for statusName in pairs(hidden) do
+        local statEntry = not seenIds[statusName] and Ext.Stats.Get(statusName)
+        if statEntry then out[#out + 1] = { id = statusName, name = statEntry.DisplayName, hidden = true } end
     end
-    table.sort(out, function(a, b) return a.id < b.id end)
+    table.sort(out, function(glowA, glowB) return glowA.id < glowB.id end)
     return out
 end
 
 -- stats come fresh from the files on every load
 Ext.Events.SessionLoaded:Subscribe(function()
-    for name in pairs(noGlow()) do setEffect(name, "") end
+    for statusName in pairs(noGlow()) do setEffect(statusName, "") end
 end)
 
-function Fx.set(g, id)
-    if Make.conjured(g) then return end
-    for _, f in ipairs(FX) do
-        if f.id ~= id and Osi.HasActiveStatus(g, f.id) == 1 then Osi.RemoveStatus(g, f.id) end
+function Fx.set(itemGuid, fxId)
+    if Make.conjured(itemGuid) then return end
+    for _, effect in ipairs(FX) do
+        if effect.id ~= fxId and Osi.HasActiveStatus(itemGuid, effect.id) == 1 then Osi.RemoveStatus(itemGuid, effect.id) end
     end
-    if id and Osi.HasActiveStatus(g, id) ~= 1 then Osi.ApplyStatus(g, id, -1, 1) end
+    if fxId and Osi.HasActiveStatus(itemGuid, fxId) ~= 1 then Osi.ApplyStatus(itemGuid, fxId, -1, 1) end
 end
