@@ -1,0 +1,41 @@
+{
+    "SchemaVersion": 1,
+    "ModName": "True Transmog",
+    "Optional": true,
+    "Tabs": [
+        {
+            "TabId": "wardrobe",
+            "TabName": "Wardrobe",
+            "Sections": [
+                {
+                    "SectionId": "open",
+                    "SectionName": "Open the wardrobe",
+                    "SectionDescription": "Same as the Wardrobe spell or right-clicking worn gear. Opens for the character you have selected, outside of combat.",
+                    "Settings": [
+                        {
+                            "Id": "open_wardrobe",
+                            "Name": "Open Wardrobe",
+                            "Type": "event_button",
+                            "Description": "Opens the wardrobe for your selected character."
+                        },
+                        {
+                            "Id": "key_open_wardrobe",
+                            "Name": "Wardrobe hotkey",
+                            "Type": "keybinding_v2",
+                            "Default": {
+                                "Keyboard": {
+                                    "Key": "",
+                                    "ModifierKeys": []
+                                }
+                            },
+                            "Description": "Unbound by default, set one here if you want it.",
+                            "Options": {
+                                "BlockIfLevelNotStarted": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

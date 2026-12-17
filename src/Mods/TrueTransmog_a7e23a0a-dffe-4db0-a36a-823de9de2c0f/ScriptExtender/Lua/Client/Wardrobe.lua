@@ -1493,9 +1493,10 @@ end
 
 wardrobe.show = showWindow
 
--- straight to one piece, for the right-click menu
+-- straight to one piece for the right-click menu, no slot from the MCM button
 function OpenWardrobe(charGuid, slotName)
     flush()
+    if not slotName then return showWindow(charGuid) end
     wardrobe.slot, wardrobe.type, wardrobe.want = slotName, nil, slotName
     showWindow(charGuid)
     -- the outfits tab has no slots to show it in
