@@ -59,7 +59,9 @@ local function snapshot(charGuid, old)
 end
 
 local function trimName(rawName)
-    return tostring(rawName or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40)
+    -- cut first, or a long name can end on a space
+    local name = tostring(rawName or ""):gsub("^%s+", ""):sub(1, 40):gsub("%s+$", "")
+    return name
 end
 
 -- one slot to the look, dye and effect it should have. Things that can't change get skipped.
