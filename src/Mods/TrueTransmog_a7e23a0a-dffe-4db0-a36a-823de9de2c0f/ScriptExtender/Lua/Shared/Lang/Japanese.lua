@@ -352,5 +352,7 @@ Lang.add("Japanese", {
     ["%s is on it right now, change the look once it wears off"] = "今は%sがかかっています。効果が切れてから見た目を変えてください",
     ["that's a spell's weapon, it's see-through without the spell"] = "呪文で作られた武器です。呪文なしでは透明になります",
     ["%s looks"] = "%sの見た目",
-    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "別のスロットの見た目をここに着せます。本来の位置に表示されるので、ブーツに帽子の見た目を付けると頭に乗ります。",
+    ["Other slots' looks (advanced)"] = "他のスロットの見た目（上級）",
+    ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "見た目が崩れることがあります。他のスロットの見た目は本来の位置に表示されるので、ブーツに帽子の見た目を付けると頭に乗ります。このスロット本来の装備は見えなくなり、そこに着ている物とめり込むことがあり、兜を隠すは兜スロットしか隠しません。",
+    ["That look is made for the %s slot, so that's where it shows."] = "この見た目は%sスロット用なので、そこに表示されます。",
 })

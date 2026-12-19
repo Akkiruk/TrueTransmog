@@ -346,5 +346,7 @@ Lang.add("Turkish", {
     ["%s is on it right now, change the look once it wears off"] = "şu an üzerinde %s var, etkisi geçince görünümü değiştir",
     ["that's a spell's weapon, it's see-through without the spell"] = "bu bir büyünün silahı, büyü olmadan şeffaf görünür",
     ["%s looks"] = "%s görünümleri",
-    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "Buraya başka bir yuvanın görünümünü giy. Yapıldığı yerde durur, yani botlarına giydiğin şapka başında olur.",
+    ["Other slots' looks (advanced)"] = "Diğer yuvaların görünümleri (gelişmiş)",
+    ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Kötü görünebilir. Başka bir yuvanın görünümü yapıldığı yerde durur, yani botlarına giydiğin şapka başında olur. Bu yuvanın kendi parçası görünmez, orada giydiklerinle iç içe geçebilir ve Miğferi gizle yalnızca miğfer yuvasını gizler.",
+    ["That look is made for the %s slot, so that's where it shows."] = "Bu görünüm %s yuvası için yapıldı, o yüzden orada görünür.",
 })

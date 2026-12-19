@@ -352,5 +352,7 @@ Lang.add("Chinese", {
     ["%s is on it right now, change the look once it wears off"] = "%s 正在它身上，等效果结束后再更改外观",
     ["that's a spell's weapon, it's see-through without the spell"] = "那是法术召唤的武器，没有法术就是透明的",
     ["%s looks"] = "%s外观",
-    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "在这里穿上其他栏位的外观。它仍会出现在原本的位置，所以放在靴子栏的帽子会戴在头上。",
+    ["Other slots' looks (advanced)"] = "其他栏位的外观（高级）",
+    ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "可能会很难看。其他栏位的外观仍会出现在原本的位置，所以放在靴子栏的帽子会戴在头上。这个栏位本身的装备不会显示，可能会和你在那里穿的东西穿模，而且隐藏头盔只会隐藏头盔栏。",
+    ["That look is made for the %s slot, so that's where it shows."] = "这个外观是为%s栏做的，所以会显示在那里。",
 })

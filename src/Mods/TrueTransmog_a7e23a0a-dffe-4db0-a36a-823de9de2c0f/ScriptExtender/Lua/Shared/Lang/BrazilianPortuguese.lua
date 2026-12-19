@@ -345,5 +345,7 @@ Lang.add("BrazilianPortuguese", {
     ["%s is on it right now, change the look once it wears off"] = "%s está nele agora, mude a aparência quando passar",
     ["that's a spell's weapon, it's see-through without the spell"] = "é a arma de uma magia, fica transparente sem a magia",
     ["%s looks"] = "Visuais de %s",
-    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "Use aqui o visual de outro espaço. Ele fica onde foi feito para ficar, então um chapéu nas botas fica na sua cabeça.",
+    ["Other slots' looks (advanced)"] = "Visuais de outros espaços (avançado)",
+    ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Pode ficar feio. Um visual de outro espaço fica onde foi feito para ficar, então um chapéu nas botas fica na sua cabeça. A peça deste espaço não aparece, pode atravessar o que você usa ali, e Ocultar elmo só oculta o espaço do elmo.",
+    ["That look is made for the %s slot, so that's where it shows."] = "Esse visual é feito para o espaço %s, então é lá que ele aparece.",
 })

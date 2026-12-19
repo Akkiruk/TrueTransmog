@@ -42,6 +42,7 @@ local ui = { rows = {} }
 local ARMOUR = { "Helmet", "Breast", "Gloves", "Boots", "Cloak", "Underwear", "VanityBody", "VanityBoots" }
 local WEAPONS = { "Melee Main Weapon", "Melee Offhand Weapon", "Ranged Main Weapon", "Ranged Offhand Weapon", "MusicalInstrument" }
 local BODY_KINDS = { Helmet = true, Breast = true, Gloves = true, Boots = true, Cloak = true, Underwear = true }
+local BODY_ORDER = { "Helmet", "Breast", "Gloves", "Boots", "Cloak", "Underwear" }
 
 -- which body a race borrows visuals from when a piece has none for it. Read from the game's
 -- own list, races from mods bring theirs.
@@ -191,6 +192,9 @@ end
 -- BG3's gold for headings, and a faded white for the small print
 local GOLD = { 0.9, 0.78, 0.55, 1 }
 local DIM = { 1, 1, 1, 0.55 }
+local WARN = { 1, 0.7, 0.35, 1 }
+
+local BORROW_WARNING = N("Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot.")
 
 local function setStatus(message)
     if not ui.status then return end
@@ -249,6 +253,21 @@ end
 local function listKind()
     local kind = currentKind()
     return BODY_KINDS[kind] and wardrobe.from or kind
+end
+
+-- the other armour slot a worn look was made for, nil when it's this slot's own
+local function madeFor(lookId)
+    local own = currentKind()
+    if not BODY_KINDS[own] or not lookId or lookId == HIDE then return nil end
+    local function listed(kind)
+        for _, id in ipairs((wardrobe.looks or {})[kind] or {}) do
+            if id == lookId then return true end
+        end
+    end
+    if listed(own) then return nil end
+    for _, kind in ipairs(BODY_ORDER) do
+        if listed(kind) then return kind end
+    end
 end
 
 local function wearLook(lookId)
@@ -581,6 +600,10 @@ local function fillHead()
         addText(panel, selected.cosmetic and lookName(selected.look) or selected.name, GOLD)
         local lookId = selected.cosmetic and L("just for looks, no stats") or selected.changed and lookName(selected.look) or L("its own")
         addText(panel, L("Look: %s     Dye: %s     Effect: %s", lookId, selected.dye and dyeName(selected.dye) or L("none"), fxName(selected.fx)), DIM)
+        local otherSlot = (selected.changed or selected.cosmetic) and madeFor(selected.look)
+        if otherSlot then
+            addText(panel, L("That look is made for the %s slot, so that's where it shows.", L(SLOT_NAMES[otherSlot])), WARN)
+        end
         if selected.look == HIDE and wardrobe.outfits and wardrobe.outfits.keep then
             addText(panel, L("Keep my look is on, so anything you put on here gets hidden too."), DIM)
         end
@@ -715,25 +738,6 @@ local function fillOpts()
             again()
         end
     end
-    local borrowing = BODY_KINDS[currentKind()]
-    if borrowing then
-        local kinds = { "Helmet", "Breast", "Gloves", "Boots", "Cloak", "Underwear" }
-        local fromCombo = panel:AddCombo("##from")
-        local labels = {}
-        for i, kind in ipairs(kinds) do
-            labels[i] = L("%s looks", L(SLOT_NAMES[kind]))
-            if kind == listKind() then fromCombo.SelectedIndex = i - 1 end
-        end
-        fromCombo.Options = labels
-        fromCombo.ItemWidth = 200
-        fromCombo:Tooltip():AddText(L("Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."))
-        fromCombo.OnChange = function(widget)
-            local kind = kinds[widget.SelectedIndex + 1]
-            wardrobe.from = kind ~= currentKind() and kind or nil
-            wardrobe.type = nil
-            again()
-        end
-    end
     local types, seenTypes = { N("Any type") }, {}
     for _, lookId in ipairs((wardrobe.looks or {})[listKind()] or {}) do
         local typeName = passesFilter(lookId) and metaOf(lookId).type
@@ -750,8 +754,7 @@ local function fillOpts()
         for i, typeName in ipairs(types) do labels[i] = L(typeName) end
         combo.Options = labels
         combo.SelectedIndex = 0
-        combo.ItemWidth = 170
-        combo.SameLine = borrowing == true
+        combo.ItemWidth = 200
         for i, typeName in ipairs(types) do if typeName == wardrobe.type then combo.SelectedIndex = i - 1 end end
         combo.OnChange = function(widget)
             local typeName = types[widget.SelectedIndex + 1]
@@ -769,26 +772,55 @@ local function fillOpts()
     end
     if #sources == 0 then
         wardrobe.src = nil
-        return
+    else
+        table.sort(sources, function(first, second) return first:lower() < second:lower() end)
+        table.insert(sources, 1, MODS)
+        table.insert(sources, 1, GAME)
+        table.insert(sources, 1, ANY_SRC)
+        if wardrobe.src and wardrobe.src ~= MODS and not listed[wardrobe.src] then wardrobe.src = nil end
+        local combo = panel:AddCombo("##src")
+        local labels = {}
+        for i, source in ipairs(sources) do labels[i] = L(source) end
+        combo.Options = labels
+        combo.SelectedIndex = 0
+        combo.ItemWidth = 260
+        combo.SameLine = #types > 2
+        for i, source in ipairs(sources) do if source == wardrobe.src then combo.SelectedIndex = i - 1 end end
+        combo.OnChange = function(widget)
+            local source = sources[widget.SelectedIndex + 1]
+            wardrobe.src = source ~= ANY_SRC and source or nil
+            again()
+        end
     end
-    table.sort(sources, function(first, second) return first:lower() < second:lower() end)
-    table.insert(sources, 1, MODS)
-    table.insert(sources, 1, GAME)
-    table.insert(sources, 1, ANY_SRC)
-    if wardrobe.src and wardrobe.src ~= MODS and not listed[wardrobe.src] then wardrobe.src = nil end
-    local combo = panel:AddCombo("##src")
-    local labels = {}
-    for i, source in ipairs(sources) do labels[i] = L(source) end
-    combo.Options = labels
-    combo.SelectedIndex = 0
-    combo.ItemWidth = 260
-    combo.SameLine = #types > 2 or borrowing == true
-    for i, source in ipairs(sources) do if source == wardrobe.src then combo.SelectedIndex = i - 1 end end
-    combo.OnChange = function(widget)
-        local source = sources[widget.SelectedIndex + 1]
-        wardrobe.src = source ~= ANY_SRC and source or nil
+
+    -- advanced, off unless ticked: wear another armour slot's look here
+    if not BODY_KINDS[currentKind()] then return end
+    local borrowBox = panel:AddCheckbox(L("Other slots' looks (advanced)"), wardrobe.borrow == true)
+    borrowBox:Tooltip():AddText(L(BORROW_WARNING))
+    borrowBox.OnChange = function(widget)
+        wardrobe.borrow = widget.Checked
+        if not widget.Checked and wardrobe.from then
+            wardrobe.from, wardrobe.type = nil, nil
+        end
         again()
     end
+    if not wardrobe.borrow then return end
+    local fromCombo = panel:AddCombo("##from")
+    local labels = {}
+    for i, kind in ipairs(BODY_ORDER) do
+        labels[i] = L("%s looks", L(SLOT_NAMES[kind]))
+        if kind == listKind() then fromCombo.SelectedIndex = i - 1 end
+    end
+    fromCombo.Options = labels
+    fromCombo.ItemWidth = 200
+    fromCombo.SameLine = true
+    fromCombo.OnChange = function(widget)
+        local kind = BODY_ORDER[widget.SelectedIndex + 1]
+        wardrobe.from = kind ~= currentKind() and kind or nil
+        wardrobe.type = nil
+        again()
+    end
+    addText(panel, L(BORROW_WARNING), WARN)
 end
 
 -- One list row: icon, then the name next to it. Each row gets its own group so a row always

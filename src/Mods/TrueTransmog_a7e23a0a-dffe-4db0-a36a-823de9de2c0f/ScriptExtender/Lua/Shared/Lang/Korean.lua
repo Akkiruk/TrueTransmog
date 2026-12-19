@@ -352,5 +352,7 @@ Lang.add("Korean", {
     ["%s is on it right now, change the look once it wears off"] = "지금 %s 효과가 걸려 있습니다. 효과가 끝난 뒤 외형을 바꾸세요",
     ["that's a spell's weapon, it's see-through without the spell"] = "주문으로 만든 무기라서 주문 없이는 투명해집니다",
     ["%s looks"] = "%s 외형",
-    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "다른 슬롯의 외형을 여기에 입힙니다. 원래 자리에 그대로 표시되니, 장화에 모자 외형을 넣으면 머리에 씌워집니다.",
+    ["Other slots' looks (advanced)"] = "다른 슬롯의 외형 (고급)",
+    ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "보기 안 좋을 수 있습니다. 다른 슬롯의 외형은 원래 자리에 그대로 표시되니, 장화에 모자 외형을 넣으면 머리에 씌워집니다. 이 슬롯의 장비는 보이지 않고, 거기 입은 것과 겹쳐 뚫고 나올 수 있으며, 투구 숨기기는 투구 슬롯만 숨깁니다.",
+    ["That look is made for the %s slot, so that's where it shows."] = "이 외형은 %s 슬롯용이라 그 자리에 표시됩니다.",
 })

@@ -349,5 +349,7 @@ Lang.add("Italian", {
     ["%s is on it right now, change the look once it wears off"] = "%s è attivo su di essa, cambia l'aspetto quando svanisce",
     ["that's a spell's weapon, it's see-through without the spell"] = "è l'arma di un incantesimo, senza l'incantesimo è trasparente",
     ["%s looks"] = "Aspetti: %s",
-    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "Indossa qui l'aspetto di un altro slot. Resta dove è fatto per stare, quindi un cappello sugli stivali sta sulla testa.",
+    ["Other slots' looks (advanced)"] = "Aspetti di altri slot (avanzato)",
+    ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Può venire male. Un aspetto di un altro slot resta dove è fatto per stare, quindi un cappello sugli stivali sta sulla testa. Il pezzo di questo slot non si vede, può compenetrarsi con quello che indossi lì, e Nascondi elmo nasconde solo lo slot dell'elmo.",
+    ["That look is made for the %s slot, so that's where it shows."] = "Quell'aspetto è fatto per lo slot %s, quindi si vede lì.",
 })

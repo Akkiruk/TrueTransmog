@@ -352,5 +352,7 @@ Lang.add("Russian", {
     ["%s is on it right now, change the look once it wears off"] = "на нём сейчас %s, смените облик, когда эффект пройдёт",
     ["that's a spell's weapon, it's see-through without the spell"] = "это оружие заклинания, без заклинания оно прозрачное",
     ["%s looks"] = "Облики: %s",
-    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "Надень сюда облик из другого слота. Он остаётся там, где задуман, так что шляпа на сапогах будет на голове.",
+    ["Other slots' looks (advanced)"] = "Облики других слотов (продвинутое)",
+    ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Может выглядеть плохо. Облик из другого слота остаётся там, где задуман, так что шляпа на сапогах будет на голове. Вещь этого слота не видна, облик может проходить сквозь то, что там надето, а «Скрыть шлем» скрывает только слот шлема.",
+    ["That look is made for the %s slot, so that's where it shows."] = "Этот облик сделан для слота «%s», поэтому он там и виден.",
 })
