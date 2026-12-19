@@ -3,18 +3,22 @@
 -- anyone, so ours is never what gets saved.
 Portrait = { shown = {}, want = {}, on = {}, tries = {}, paint = {} }
 
-local SLOTS_SEEN = { Helmet = true, Breast = true, Cloak = true, Gloves = true, Boots = true, Underwear = true, VanityBody = true }
+local SLOTS_SEEN = { Helmet = true, Breast = true, Cloak = true, Gloves = true, Boots = true, Underwear = true, VanityBody = true, VanityBoots = true }
+-- in camp the camp clothes and shoes get drawn as chest and boots
+local CAMP = { Breast = "VanityBody", Boots = "VanityBoots" }
 local pending = {}
 
 local function readLook(charGuid)
     local gear, signature, changed = {}, {}, false
     local armorSet = Ext.Entity.Get(charGuid).ArmorSetState
-    local campBody = armorSet and tostring(armorSet.State) == "Vanity" and uid(Osi.GetEquippedItem(charGuid, "VanityBody"))
+    -- camp hides the armour even with no camp clothes on
+    local camp = armorSet and tostring(armorSet.State) == "Vanity"
     -- Hide Helmet in the character sheet, 0 is always hidden
     local playerData = Ext.Entity.Get(charGuid).ServerCharacter.PlayerData
     local noHat = playerData and playerData.HelmetOption == 0
-    for _, slotName in ipairs(campBody and { "Breast" } or { "Helmet", "Breast", "Cloak", "Gloves", "Boots", "Underwear" }) do
-        local itemGuid = campBody or not (noHat and slotName == "Helmet") and uid(Osi.GetEquippedItem(charGuid, slotName))
+    for _, slotName in ipairs(camp and { "Breast", "Boots" } or { "Helmet", "Breast", "Cloak", "Gloves", "Boots", "Underwear" }) do
+        local realSlot = camp and CAMP[slotName] or slotName
+        local itemGuid = not (noHat and slotName == "Helmet") and uid(Osi.GetEquippedItem(charGuid, realSlot))
         local itemEntity = itemGuid and Ext.Entity.Get(itemGuid)
         local lookId = itemEntity and Make.look(itemGuid)
         -- boots and underwear are out of the picture, unless they wear a hat or a shirt
@@ -27,7 +31,7 @@ local function readLook(charGuid)
             local itemVars = itemEntity.Vars.TrueTransmog
             if itemVars and itemVars.look ~= itemVars.orig or itemVars and itemVars.cosmetic or Make.dyeOf(itemGuid) then changed = true end
             if lookId ~= HIDE then
-                gear[slotName] = { tpl = Make.build(lookId) or lookId, dye = Make.dyeOf(itemGuid), item = itemGuid }
+                gear[slotName] = { tpl = Make.build(lookId) or lookId, dye = Make.dyeOf(itemGuid), item = itemGuid, slot = realSlot }
                 signature[#signature + 1] = slotName .. gear[slotName].tpl .. tostring(gear[slotName].dye)
             end
         end

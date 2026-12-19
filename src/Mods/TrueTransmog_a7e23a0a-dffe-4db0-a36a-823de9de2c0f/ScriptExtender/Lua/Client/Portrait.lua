@@ -177,6 +177,25 @@ local function dressStandIn(slotName, templateId, colors)
     return true
 end
 
+local function hasCuts(templateId)
+    local template = Ext.Template.GetTemplate(templateId)
+    local equipment = template and template.Equipment
+    if not equipment then return false end
+    for _, cut in ipairs(CUTS) do
+        if next(Ext.Types.Serialize(equipment[cut])) then return true end
+    end
+    return false
+end
+
+-- In game any piece with cuts hides the hair, whatever slot it's worn in (a hat look on the
+-- boots too). The renderer only does that for the hat slot.
+local function hairHidden(task)
+    for _, slotName in ipairs(task.dressed) do
+        if hasCuts(task.eq[slotName].tpl) then return true end
+    end
+    return false
+end
+
 local function dressSlot(task, slotName)
     local piece = task.eq[slotName]
     local extra = painted[piece.item] or {}
@@ -184,19 +203,20 @@ local function dressSlot(task, slotName)
     for paramName, value in pairs(extra) do colors[paramName] = value end
     if not dressStandIn(slotName, piece.tpl, colors) then return end
     table.insert(task.dressed, slotName)
-    if slotName ~= "Helmet" then return end
+    if slotName ~= "Helmet" and not hasCuts(piece.tpl) then return end
     -- In game a hat with no cuts at all leaves the hair alone (circlets, the Dryad crowns), one
     -- with cuts hides the hair and puts on the cut the model wears, or nothing if there's none
     -- for that hair. The renderer hides it either way, so the portrait gets what the model has.
     local entity = Ext.Entity.Get(task.char)
-    local worn = entity.ClientEquipmentVisuals and entity.ClientEquipmentVisuals.Equipment.Helmet
+    local worn = entity.ClientEquipmentVisuals and entity.ClientEquipmentVisuals.Equipment[piece.slot or slotName]
     local wornItem = worn and worn.Item and worn.Item.Uuid and worn.Item.Uuid.EntityUuid
-    -- the old hat is still on the model, or this one's still loading. An empty entry is a hat
-    -- with no model for this body, nothing to wait for
+    -- the old piece is still on the model, or this one's still loading. An empty entry is a
+    -- piece with no model for this body, nothing to wait for
     if wornItem and (wornItem ~= piece.item or not worn.Loaded) then
         task.notReady = true
         return
     end
+    if slotName ~= "Helmet" then return end
     local hairId, cutId
     for _, attachment in ipairs(entity.Visual.Visual.Attachments) do
         local resource = attachment.Visual and attachment.Visual.VisualResource
@@ -204,8 +224,9 @@ local function dressSlot(task, slotName)
         if resource and resource.Slot == "Hair" then hairId = resource.Guid end
     end
     local hat = Ext.Template.GetTemplate(piece.tpl).Equipment
-    for _, cut in ipairs(CUTS) do
-        if next(Ext.Types.Serialize(hat[cut])) then hairId = nil end
+    -- the hat itself, or one worn on another slot
+    for otherSlot, otherPiece in pairs(task.eq) do
+        if STAND_IN[otherSlot] and hasCuts(otherPiece.tpl) then hairId = nil end
     end
     -- the renderer looks the cut up under whichever body the hat says it fits, which isn't always
     -- yours (Dark Dancer's circlet only knows the human one). It's one character, so every body
@@ -304,6 +325,17 @@ local function request(task)
         end
     end
     if task.notReady then return false end
+    local hatCuts = false
+    for _, slotName in ipairs(task.dressed) do
+        if slotName == "Helmet" then hatCuts = hasCuts(task.eq.Helmet.tpl) end
+    end
+    -- the hair went because of a piece on another slot. The renderer only swaps hair for cuts
+    -- off the hat slot's own piece, so leave it out (the model's cut, if any, goes in below)
+    if not hatCuts and hairHidden(task) then
+        for i = #slots, 1, -1 do
+            if slots[i].Slot == "Hair" then table.remove(slots, i) end
+        end
+    end
     if cut then slots[#slots + 1] = { Slot = cut.Slot, Visual = cut.Guid, field_8 = cut.AttachBone } end
 
     local equipment = {}
