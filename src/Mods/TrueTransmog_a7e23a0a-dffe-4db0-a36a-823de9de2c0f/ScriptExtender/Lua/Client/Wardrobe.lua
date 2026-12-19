@@ -195,6 +195,12 @@ local DIM = { 1, 1, 1, 0.55 }
 local WARN = { 1, 0.7, 0.35, 1 }
 
 local BORROW_WARNING = N("Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot.")
+local FOUND_NOTE = N("Only what your party has picked up is listed here. You can change that in True Transmog's MCM page.")
+local FOUND_NONE = N("Nothing found for this slot yet.")
+
+local function foundOnly()
+    return tostring(wardrobe.listSig):find("^found") ~= nil
+end
 
 local function setStatus(message)
     if not ui.status then return end
@@ -904,7 +910,7 @@ local function filter()
     end
     if ui.empty then
         local none = wardrobe.favOnly and L("No favourites here yet. Right-click something in the list to add it.")
-            or query == "" and wardrobe.mode == "looks" and L("No looks for this slot.") or L("Nothing matches that.")
+            or query == "" and wardrobe.mode == "looks" and L(foundOnly() and FOUND_NONE or "No looks for this slot.") or L("Nothing matches that.")
         ui.empty.Label = shownCount > 0 and "" or none
         ui.empty.Visible = shownCount == 0
     end
@@ -940,6 +946,7 @@ local function buildRows(panel)
         ui.empty = panel:AddText("")
         return
     end
+    if foundOnly() and wardrobe.mode ~= "fx" then addText(panel, L(FOUND_NOTE), DIM) end
     if wardrobe.mode == "dyes" then
         addRow(panel, nil, L("No dye"), "dyenone", { dye = false, always = true })
         for i, preset in ipairs(myDyes()) do
@@ -1374,9 +1381,9 @@ function fillList()
         return
     end
     -- only a new slot or tab, or the list arriving from the host, builds the rows again
-    local cacheKey = wardrobe.mode == "dyes" and ("dyes|" .. #(wardrobe.dyes or {}))
+    local cacheKey = wardrobe.mode == "dyes" and ("dyes|" .. tostring(wardrobe.listSig))
         or wardrobe.mode == "fx" and "fx"
-        or ("looks|" .. listKind() .. "|" .. #((wardrobe.looks or {})[listKind()] or {}))
+        or ("looks|" .. listKind() .. "|" .. tostring(wardrobe.listSig))
     if wardrobe.built ~= cacheKey then
         clearChildren(panel)
         buildRows(panel)
@@ -1481,8 +1488,7 @@ local HIDDEN = { camp = N("It's on, but you can't see it while you're showing yo
 local function onReply(reply)
     if type(reply) ~= "table" then return end
     wardrobe.waiting = false
-    if reply.looks then wardrobe.looks = reply.looks end
-    if reply.dyes then wardrobe.dyes = reply.dyes end
+    if reply.looks then wardrobe.looks, wardrobe.dyes, wardrobe.listSig = reply.looks, reply.dyes, reply.listSig end
     local editing = wardrobe.edit
     if editing and editing.sent then
         wardrobe.edit, Paint.busy = nil, nil
@@ -1549,7 +1555,7 @@ local function showWindow(charGuid)
         wardrobe.following, wardrobe.sel = true, nil
         follow()
     end
-    Net.Wardrobe:RequestToServer({ char = charGuid, looks = wardrobe.looks == nil }, onReply)
+    Net.Wardrobe:RequestToServer({ char = charGuid, looks = wardrobe.looks == nil, have = wardrobe.listSig }, onReply)
 end
 
 wardrobe.show = showWindow

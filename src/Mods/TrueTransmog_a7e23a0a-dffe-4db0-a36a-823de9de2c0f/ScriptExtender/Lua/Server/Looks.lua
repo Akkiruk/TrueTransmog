@@ -55,7 +55,7 @@ local function addLook(lookKind, templateId, template)
     -- A mod's recolour often keeps the name and icon, so the model has to match too
     local dedupeKey = lookKind .. "|" .. nameOf(template) .. "|" .. tostring(template.Icon) .. "|" .. modelKey(template)
     if seenKeys[dedupeKey] then return end
-    seenKeys[dedupeKey] = true
+    seenKeys[dedupeKey] = templateId
     Looks.ok[templateId] = lookKind
     table.insert(Looks.bySlot[lookKind], templateId)
 end
@@ -172,6 +172,16 @@ function Looks.allowed(lookKind, lookId)
         if ARMOUR_KINDS[otherKind] then return true end
     end
     return false
+end
+
+-- the listed look a template counts as. A mod's copy of a look is listed once under one of them
+function Looks.lookOf(templateId)
+    if not Looks.bySlot then Looks.build() end
+    if Looks.ok[templateId] then return templateId end
+    local template = Ext.Template.GetTemplate(templateId or "")
+    local ok, lookKind = pcall(wantedKind, template)
+    if not ok or not lookKind then return nil end
+    return seenKeys[lookKind .. "|" .. nameOf(template) .. "|" .. tostring(template.Icon) .. "|" .. modelKey(template)]
 end
 
 function Looks.list()

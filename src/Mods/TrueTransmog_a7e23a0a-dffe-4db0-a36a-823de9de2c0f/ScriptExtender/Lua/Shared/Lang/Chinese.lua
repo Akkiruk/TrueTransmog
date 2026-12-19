@@ -355,4 +355,6 @@ Lang.add("Chinese", {
     ["Other slots' looks (advanced)"] = "其他栏位的外观（高级）",
     ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "可能会很难看。其他栏位的外观仍会出现在原本的位置，所以放在靴子栏的帽子会戴在头上。这个栏位本身的装备不会显示，可能会和你在那里穿的东西穿模，而且隐藏头盔只会隐藏头盔栏。",
     ["That look is made for the %s slot, so that's where it shows."] = "这个外观是为%s栏做的，所以会显示在那里。",
+    ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "这里只列出队伍已经捡到过的东西。可以在 MCM 的 True Transmog 页面里改。",
+    ["Nothing found for this slot yet."] = "这个栏位还没有找到任何东西。",
 })

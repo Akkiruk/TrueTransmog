@@ -348,4 +348,6 @@ Lang.add("Polish", {
     ["Other slots' looks (advanced)"] = "Wyglądy z innych miejsc (zaawansowane)",
     ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Może źle wyglądać. Wygląd z innego miejsca zostaje tam, gdzie powinien, więc kapelusz na butach jest na głowie. Przedmiot z tego miejsca nie będzie widoczny, może przenikać przez to, co tam nosisz, a Ukryj hełm ukrywa tylko miejsce na hełm.",
     ["That look is made for the %s slot, so that's where it shows."] = "Ten wygląd jest zrobiony na miejsce %s, więc tam się pokazuje.",
+    ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "Widać tu tylko to, co twoja drużyna podniosła. Możesz to zmienić na stronie True Transmog w MCM.",
+    ["Nothing found for this slot yet."] = "Na to miejsce jeszcze nic nie znaleziono.",
 })

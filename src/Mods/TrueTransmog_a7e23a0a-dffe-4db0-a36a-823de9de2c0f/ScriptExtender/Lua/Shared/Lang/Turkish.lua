@@ -349,4 +349,6 @@ Lang.add("Turkish", {
     ["Other slots' looks (advanced)"] = "Diğer yuvaların görünümleri (gelişmiş)",
     ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Kötü görünebilir. Başka bir yuvanın görünümü yapıldığı yerde durur, yani botlarına giydiğin şapka başında olur. Bu yuvanın kendi parçası görünmez, orada giydiklerinle iç içe geçebilir ve Miğferi gizle yalnızca miğfer yuvasını gizler.",
     ["That look is made for the %s slot, so that's where it shows."] = "Bu görünüm %s yuvası için yapıldı, o yüzden orada görünür.",
+    ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "Burada sadece grubunun topladıkları var. Bunu True Transmog'un MCM sayfasından değiştirebilirsin.",
+    ["Nothing found for this slot yet."] = "Bu yuva için henüz bir şey bulunmadı.",
 })

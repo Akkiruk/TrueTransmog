@@ -54,6 +54,19 @@
                             "Description": "Takes Copy Look out of everyone's spellbook. Nothing else does what it does, so only tick this if you don't use it. Untick to get it back."
                         }
                     ]
+                },
+                {
+                    "SectionId": "found",
+                    "SectionName": "What the wardrobe lists",
+                    "Settings": [
+                        {
+                            "Id": "found_only",
+                            "Name": "Only show what you've found",
+                            "Type": "checkbox",
+                            "Default": false,
+                            "Description": "The wardrobe only lists looks and dyes your party has picked up, so new gear and dyes still feel like a find. Counts anything that's been in a party member's bags or a camp chest since you installed 1.4.29, plus what you had then and any look or dye you already put on. Stuff you sold or dropped before that doesn't count until you find it again. Your own colour mixes, saved outfits and Copy Look all still work. Untick to see everything again."
+                        }
+                    ]
                 }
             ]
         }

@@ -355,4 +355,6 @@ Lang.add("Korean", {
     ["Other slots' looks (advanced)"] = "다른 슬롯의 외형 (고급)",
     ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "보기 안 좋을 수 있습니다. 다른 슬롯의 외형은 원래 자리에 그대로 표시되니, 장화에 모자 외형을 넣으면 머리에 씌워집니다. 이 슬롯의 장비는 보이지 않고, 거기 입은 것과 겹쳐 뚫고 나올 수 있으며, 투구 숨기기는 투구 슬롯만 숨깁니다.",
     ["That look is made for the %s slot, so that's where it shows."] = "이 외형은 %s 슬롯용이라 그 자리에 표시됩니다.",
+    ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "파티가 주운 것만 여기에 표시됩니다. True Transmog의 MCM 페이지에서 바꿀 수 있어요.",
+    ["Nothing found for this slot yet."] = "이 슬롯은 아직 찾은 게 없어요.",
 })

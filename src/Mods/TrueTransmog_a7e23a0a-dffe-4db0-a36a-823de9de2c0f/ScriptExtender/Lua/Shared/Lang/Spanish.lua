@@ -349,4 +349,6 @@ Lang.add("Spanish", {
     ["Other slots' looks (advanced)"] = "Aspectos de otras ranuras (avanzado)",
     ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Puede quedar mal. Un aspecto de otra ranura se queda donde fue hecho para ir, así que un sombrero en tus botas está en tu cabeza. La pieza de esta ranura no se ve, puede atravesar lo que lleves ahí, y Ocultar casco solo oculta la ranura del casco.",
     ["That look is made for the %s slot, so that's where it shows."] = "Ese aspecto está hecho para la ranura %s, así que se ve ahí.",
+    ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "Aquí solo aparece lo que tu grupo ha recogido. Puedes cambiarlo en la página de MCM de True Transmog.",
+    ["Nothing found for this slot yet."] = "Todavía no has encontrado nada para esta ranura.",
 })

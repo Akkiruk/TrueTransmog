@@ -516,6 +516,11 @@ local function nextJob()
     end)
 end
 
+-- an item of this template turning up now is one we're making
+function Make.making(templateId)
+    return current ~= nil and current.tpl == templateId
+end
+
 -- job: stats, look, orig, name, text, icon, dye, ware, dest, equip, slot, replace = { items }, plain, tpl,
 -- preview (the real item it stands in for), cosmetic, out (worn item it pushes off), done, fail
 -- look is the template the look comes from, the item gets built on tpl or Make.build(look)

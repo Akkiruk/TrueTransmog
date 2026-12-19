@@ -163,6 +163,7 @@ Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function(level, 
         tidyConjured(party)
         tidyHands(party)
         Convert.run()
+        Found.count(party)
         Portrait.all()
     end)
 end)
@@ -469,7 +470,11 @@ onRequest(Net.Wardrobe, function(data, userId)
     local charGuid = uid(data.char)
     if not canUse(userId, charGuid) then return { error = LU(userId, "not your character") } end
     local payload = readState(charGuid, userId)
-    if data.looks then payload.looks, payload.dyes = Looks.list(), Dyes.all() end
+    -- the lists only come again when the found ones changed, they're big
+    local looks, dyes, listSig = Found.lists()
+    if data.looks or data.have ~= listSig then
+        payload.looks, payload.dyes, payload.listSig = looks, dyes, listSig
+    end
     return payload
 end)
 

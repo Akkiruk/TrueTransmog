@@ -17,6 +17,8 @@ Ext.Vars.RegisterModVariable(ModuleUUID, "TrueTransmog", serverOnly)
 Ext.Vars.RegisterModVariable(ModuleUUID, "TrueTransmog_Colors", serverOnly)
 -- statuses whose glow is hidden: { [status] = the StatusEffect it had }
 Ext.Vars.RegisterModVariable(ModuleUUID, "TrueTransmog_NoGlow", serverOnly)
+-- gear and dyes the party has had: { tpls = { [template] = true }, dyes = { [preset] = true } }
+Ext.Vars.RegisterModVariable(ModuleUUID, "TrueTransmog_Found", serverOnly)
 
 Net = {}
 for _, channelName in ipairs({ "Names", "Wardrobe", "Apply", "Restore", "Open", "Dye", "Outfits", "Preview", "Fx", "Export", "Portrait", "Colors", "Lang", "Glow" }) do
