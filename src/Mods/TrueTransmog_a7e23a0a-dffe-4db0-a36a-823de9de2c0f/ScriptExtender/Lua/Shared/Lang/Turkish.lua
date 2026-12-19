@@ -345,4 +345,6 @@ Lang.add("Turkish", {
     ["torches and lanterns have to keep their own look"] = "meşaleler ve fenerler kendi görünümünü korumak zorunda",
     ["%s is on it right now, change the look once it wears off"] = "şu an üzerinde %s var, etkisi geçince görünümü değiştir",
     ["that's a spell's weapon, it's see-through without the spell"] = "bu bir büyünün silahı, büyü olmadan şeffaf görünür",
+    ["%s looks"] = "%s görünümleri",
+    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "Buraya başka bir yuvanın görünümünü giy. Yapıldığı yerde durur, yani botlarına giydiğin şapka başında olur.",
 })

@@ -159,9 +159,19 @@ function Looks.dump()
     Ext.IO.SaveFile("TrueTransmog/look_candidates.txt", table.concat(candidates, "\n"))
 end
 
+local ARMOUR_KINDS = { Helmet = true, Breast = true, Gloves = true, Boots = true, Cloak = true, Underwear = true }
+
 function Looks.allowed(lookKind, lookId)
     if not Looks.bySlot then Looks.build() end
-    return lookId == HIDE or Looks.ok[lookId] == lookKind or (Looks.also[lookId] or {})[lookKind] == true
+    if lookId == HIDE or Looks.ok[lookId] == lookKind or (Looks.also[lookId] or {})[lookKind] == true then return true end
+    -- any armour look goes on any armour slot. The model sits where it was made to, so a hat
+    -- look on the boots is still on the head
+    if not ARMOUR_KINDS[lookKind] then return false end
+    if ARMOUR_KINDS[Looks.ok[lookId] or ""] then return true end
+    for otherKind in pairs(Looks.also[lookId] or {}) do
+        if ARMOUR_KINDS[otherKind] then return true end
+    end
+    return false
 end
 
 function Looks.list()

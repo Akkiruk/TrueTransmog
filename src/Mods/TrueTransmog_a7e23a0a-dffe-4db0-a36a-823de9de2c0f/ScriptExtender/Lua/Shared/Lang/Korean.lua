@@ -351,4 +351,6 @@ Lang.add("Korean", {
     ["torches and lanterns have to keep their own look"] = "횃불과 랜턴은 원래 외형을 유지해야 합니다",
     ["%s is on it right now, change the look once it wears off"] = "지금 %s 효과가 걸려 있습니다. 효과가 끝난 뒤 외형을 바꾸세요",
     ["that's a spell's weapon, it's see-through without the spell"] = "주문으로 만든 무기라서 주문 없이는 투명해집니다",
+    ["%s looks"] = "%s 외형",
+    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "다른 슬롯의 외형을 여기에 입힙니다. 원래 자리에 그대로 표시되니, 장화에 모자 외형을 넣으면 머리에 씌워집니다.",
 })

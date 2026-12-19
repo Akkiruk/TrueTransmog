@@ -3,7 +3,7 @@
 -- anyone, so ours is never what gets saved.
 Portrait = { shown = {}, want = {}, on = {}, tries = {}, paint = {} }
 
-local SLOTS_SEEN = { Helmet = true, Breast = true, Cloak = true, Gloves = true, VanityBody = true }
+local SLOTS_SEEN = { Helmet = true, Breast = true, Cloak = true, Gloves = true, Boots = true, Underwear = true, VanityBody = true }
 local pending = {}
 
 local function readLook(charGuid)
@@ -13,12 +13,18 @@ local function readLook(charGuid)
     -- Hide Helmet in the character sheet, 0 is always hidden
     local playerData = Ext.Entity.Get(charGuid).ServerCharacter.PlayerData
     local noHat = playerData and playerData.HelmetOption == 0
-    for _, slotName in ipairs(campBody and { "Breast" } or { "Helmet", "Breast", "Cloak", "Gloves" }) do
+    for _, slotName in ipairs(campBody and { "Breast" } or { "Helmet", "Breast", "Cloak", "Gloves", "Boots", "Underwear" }) do
         local itemGuid = campBody or not (noHat and slotName == "Helmet") and uid(Osi.GetEquippedItem(charGuid, slotName))
         local itemEntity = itemGuid and Ext.Entity.Get(itemGuid)
+        local lookId = itemEntity and Make.look(itemGuid)
+        -- boots and underwear are out of the picture, unless they wear a hat or a shirt
+        if lookId and (slotName == "Boots" or slotName == "Underwear") then
+            local template = Ext.Template.GetTemplate(lookId)
+            local lookKind = Looks.ok[lookId] or template and Looks.kindOfStats(Ext.Stats.Get(tostring(template.Stats)))
+            if lookKind == KIND[slotName] or lookId == HIDE then itemEntity = nil end
+        end
         if itemEntity then
             local itemVars = itemEntity.Vars.TrueTransmog
-            local lookId = Make.look(itemGuid)
             if itemVars and itemVars.look ~= itemVars.orig or itemVars and itemVars.cosmetic or Make.dyeOf(itemGuid) then changed = true end
             if lookId ~= HIDE then
                 gear[slotName] = { tpl = Make.build(lookId) or lookId, dye = Make.dyeOf(itemGuid), item = itemGuid }

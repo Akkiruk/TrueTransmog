@@ -17,3 +17,13 @@ new entry "TT_PORTRAIT_Gloves"
 type "Armor"
 using "ARM_Gloves_Leather"
 data "RootTemplate" "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70004"
+
+new entry "TT_PORTRAIT_Boots"
+type "Armor"
+using "ARM_Boots_Leather"
+data "RootTemplate" "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70005"
+
+new entry "TT_PORTRAIT_Underwear"
+type "Armor"
+using "ARM_Underwear"
+data "RootTemplate" "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70006"

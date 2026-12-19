@@ -351,4 +351,6 @@ Lang.add("Ukrainian", {
     ["torches and lanterns have to keep their own look"] = "смолоскипи та ліхтарі мають зберігати свій вигляд",
     ["%s is on it right now, change the look once it wears off"] = "на ньому зараз %s, змініть вигляд, коли ефект мине",
     ["that's a spell's weapon, it's see-through without the spell"] = "це зброя закляття, без закляття вона прозора",
+    ["%s looks"] = "Вигляди: %s",
+    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "Одягни сюди вигляд з іншого слота. Він лишається там, де задуманий, тож капелюх на чоботях буде на голові.",
 })

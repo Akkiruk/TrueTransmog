@@ -342,4 +342,6 @@ Lang.add("French", {
     ["torches and lanterns have to keep their own look"] = "les torches et les lanternes doivent garder leur propre apparence",
     ["%s is on it right now, change the look once it wears off"] = "%s est dessus en ce moment, changez l'apparence une fois l'effet terminé",
     ["that's a spell's weapon, it's see-through without the spell"] = "c'est l'arme d'un sort, elle est transparente sans le sort",
+    ["%s looks"] = "Apparences : %s",
+    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "Porte ici l'apparence d'un autre emplacement. Elle reste là où elle a été faite pour aller, donc un chapeau sur tes bottes est sur ta tête.",
 })

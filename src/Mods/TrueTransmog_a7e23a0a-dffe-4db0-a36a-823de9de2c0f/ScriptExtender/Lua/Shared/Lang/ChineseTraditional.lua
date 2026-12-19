@@ -351,4 +351,6 @@ Lang.add("ChineseTraditional", {
     ["torches and lanterns have to keep their own look"] = "火把和提燈必須保持自己的外觀",
     ["%s is on it right now, change the look once it wears off"] = "%s 正在它身上，等效果結束後再更改外觀",
     ["that's a spell's weapon, it's see-through without the spell"] = "那是法術召喚的武器，沒有法術就是透明的",
+    ["%s looks"] = "%s外觀",
+    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "在這裡穿上其他欄位的外觀。它仍會出現在原本的位置，所以放在靴子欄的帽子會戴在頭上。",
 })

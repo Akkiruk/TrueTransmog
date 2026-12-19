@@ -351,4 +351,6 @@ Lang.add("Japanese", {
     ["torches and lanterns have to keep their own look"] = "松明とランタンは元の見た目のままにする必要があります",
     ["%s is on it right now, change the look once it wears off"] = "今は%sがかかっています。効果が切れてから見た目を変えてください",
     ["that's a spell's weapon, it's see-through without the spell"] = "呪文で作られた武器です。呪文なしでは透明になります",
+    ["%s looks"] = "%sの見た目",
+    ["Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."] = "別のスロットの見た目をここに着せます。本来の位置に表示されるので、ブーツに帽子の見た目を付けると頭に乗ります。",
 })

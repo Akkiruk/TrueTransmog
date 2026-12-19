@@ -24,6 +24,7 @@ local wardrobe = {
     search = "",
     fits = true,     -- only looks made for this body
     type = nil,      -- armour or weapon type filter, nil for any
+    from = nil,      -- armour slot whose looks are listed, nil for the slot itself
     src = nil,       -- where the look is from: GAME, MODS or a mod's name, nil for any
     favOnly = false,
     tryOn = false,
@@ -242,6 +243,12 @@ end
 local function currentKind()
     local selected = current()
     return selected and selected.kind or KIND[wardrobe.slot]
+end
+
+-- the list on show: an armour slot can borrow another armour slot's looks
+local function listKind()
+    local kind = currentKind()
+    return BODY_KINDS[kind] and wardrobe.from or kind
 end
 
 local function wearLook(lookId)
@@ -494,6 +501,7 @@ local function pickSlot(slotName)
     flush()
     wardrobe.slot = slotName
     wardrobe.type = nil
+    wardrobe.from = nil
     refresh()
 end
 
@@ -707,8 +715,27 @@ local function fillOpts()
             again()
         end
     end
+    local borrowing = BODY_KINDS[currentKind()]
+    if borrowing then
+        local kinds = { "Helmet", "Breast", "Gloves", "Boots", "Cloak", "Underwear" }
+        local fromCombo = panel:AddCombo("##from")
+        local labels = {}
+        for i, kind in ipairs(kinds) do
+            labels[i] = L("%s looks", L(SLOT_NAMES[kind]))
+            if kind == listKind() then fromCombo.SelectedIndex = i - 1 end
+        end
+        fromCombo.Options = labels
+        fromCombo.ItemWidth = 200
+        fromCombo:Tooltip():AddText(L("Wear another slot's look here. It still sits where it was made to go, so a hat look on your boots is on your head."))
+        fromCombo.OnChange = function(widget)
+            local kind = kinds[widget.SelectedIndex + 1]
+            wardrobe.from = kind ~= currentKind() and kind or nil
+            wardrobe.type = nil
+            again()
+        end
+    end
     local types, seenTypes = { N("Any type") }, {}
-    for _, lookId in ipairs((wardrobe.looks or {})[currentKind()] or {}) do
+    for _, lookId in ipairs((wardrobe.looks or {})[listKind()] or {}) do
         local typeName = passesFilter(lookId) and metaOf(lookId).type
         if typeName and not seenTypes[typeName] then
             seenTypes[typeName] = true
@@ -723,7 +750,8 @@ local function fillOpts()
         for i, typeName in ipairs(types) do labels[i] = L(typeName) end
         combo.Options = labels
         combo.SelectedIndex = 0
-        combo.ItemWidth = 200
+        combo.ItemWidth = 170
+        combo.SameLine = borrowing == true
         for i, typeName in ipairs(types) do if typeName == wardrobe.type then combo.SelectedIndex = i - 1 end end
         combo.OnChange = function(widget)
             local typeName = types[widget.SelectedIndex + 1]
@@ -732,7 +760,7 @@ local function fillOpts()
         end
     end
     local sources, listed = {}, {}
-    for _, lookId in ipairs((wardrobe.looks or {})[currentKind()] or {}) do
+    for _, lookId in ipairs((wardrobe.looks or {})[listKind()] or {}) do
         local source = fitsHands(lookId) and metaOf(lookId).src
         if source and not listed[source] then
             listed[source] = true
@@ -754,7 +782,7 @@ local function fillOpts()
     combo.Options = labels
     combo.SelectedIndex = 0
     combo.ItemWidth = 260
-    combo.SameLine = #types > 2
+    combo.SameLine = #types > 2 or borrowing == true
     for i, source in ipairs(sources) do if source == wardrobe.src then combo.SelectedIndex = i - 1 end end
     combo.OnChange = function(widget)
         local source = sources[widget.SelectedIndex + 1]
@@ -899,7 +927,7 @@ local function buildRows(panel)
     end
     addRow(panel, nil, L("Hidden (shows nothing)"), "lookhide", { look = HIDE, always = true })
     local looks = {}
-    for _, lookId in ipairs((wardrobe.looks or {})[currentKind()] or {}) do looks[#looks + 1] = lookId end
+    for _, lookId in ipairs((wardrobe.looks or {})[listKind()] or {}) do looks[#looks + 1] = lookId end
     table.sort(looks, function(first, second) return nameOf(first) < nameOf(second) end)
     local nameCount = {}
     for _, lookId in ipairs(looks) do
@@ -1316,7 +1344,7 @@ function fillList()
     -- only a new slot or tab, or the list arriving from the host, builds the rows again
     local cacheKey = wardrobe.mode == "dyes" and ("dyes|" .. #(wardrobe.dyes or {}))
         or wardrobe.mode == "fx" and "fx"
-        or ("looks|" .. currentKind() .. "|" .. #((wardrobe.looks or {})[currentKind()] or {}))
+        or ("looks|" .. listKind() .. "|" .. #((wardrobe.looks or {})[listKind()] or {}))
     if wardrobe.built ~= cacheKey then
         clearChildren(panel)
         buildRows(panel)

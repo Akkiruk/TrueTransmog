@@ -145,6 +145,8 @@ local STAND_IN = {
     Breast = "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70002",
     Cloak = "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70003",
     Gloves = "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70004",
+    Boots = "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70005",
+    Underwear = "3f6b0c52-8d1e-4a77-b2c9-61e0d4a70006",
 }
 local COPY = { "Visuals", "ParentRace", "SyncWithParent", "Slot" }
 local blank

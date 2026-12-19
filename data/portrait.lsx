@@ -36,6 +36,22 @@
 					<attribute id="ParentTemplateId" type="FixedString" value="029840f8-65a4-4cc7-988d-d52f76b92f56" />
 					<attribute id="Stats" type="FixedString" value="TT_PORTRAIT_Gloves" />
 				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="3f6b0c52-8d1e-4a77-b2c9-61e0d4a70005" />
+					<attribute id="Name" type="LSString" value="TT_Portrait_Boots_TT" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="0466c509-9947-441a-ad51-85ad4f407f38" />
+					<attribute id="Stats" type="FixedString" value="TT_PORTRAIT_Boots" />
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="3f6b0c52-8d1e-4a77-b2c9-61e0d4a70006" />
+					<attribute id="Name" type="LSString" value="TT_Portrait_Underwear_TT" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="0466c509-9947-441a-ad51-85ad4f407f38" />
+					<attribute id="Stats" type="FixedString" value="TT_PORTRAIT_Underwear" />
+				</node>
 			</children>
 		</node>
 	</region>
