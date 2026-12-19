@@ -133,20 +133,10 @@ local function copyLive(visual, keyParam, names, scalars, vec3s, vec4s)
     end
 end
 
--- Hats hide the hair and bring their own cut of it, one per hair type and body. The renderer
--- only does the hiding. The order is the game's.
+-- The renderer takes the hair off for anything in the hat slot and puts on the hat's cut for
+-- that hair type, if it has one.
 local CUTS = { "LongHair", "ShortHair", "WavyLongHair", "WavyShortHair", "CurlyLongHair", "CurlyShortHair", "DreadLongHair",
     "DreadShortHair", "AfroLongHair", "AfroShortHair" }
-
-local function hatHair(templateId, hairType, raceId)
-    local template = Ext.Template.GetTemplate(templateId)
-    local cuts = template and template.Equipment and CUTS[hairType] and template.Equipment[CUTS[hairType]]
-    for _ = 1, cuts and 5 or 0 do
-        if cuts[raceId] then return Ext.Resource.Get(cuts[raceId], "Visual") end
-        raceId = template.Equipment.ParentRace[raceId]
-        if not raceId then return end
-    end
-end
 
 -- The renderer knows nothing about dyes and plenty of looks have nowhere to put colours, so
 -- it draws these, with the look copied in and the colours on.
@@ -163,9 +153,6 @@ local function dressStandIn(slotName, templateId, colors)
     local source, standIn = Ext.Template.GetTemplate(templateId), Ext.Template.GetTemplate(STAND_IN[slotName])
     if not source or not source.Equipment or not standIn then return false end
     for _, field in ipairs(COPY) do Ext.Types.Unserialize(standIn.Equipment[field], Ext.Types.Serialize(source.Equipment[field])) end
-    for _, field in ipairs(slotName == "Helmet" and CUTS or {}) do
-        Ext.Types.Unserialize(standIn.Equipment[field], Ext.Types.Serialize(source.Equipment[field]))
-    end
     local visualSet = standIn.Equipment.VisualSet
     if not blank then
         blank = Ext.Types.Serialize(visualSet)
@@ -195,23 +182,43 @@ local function dressSlot(task, slotName)
     for paramName, value in pairs(extra) do colors[paramName] = value end
     if not dressStandIn(slotName, piece.tpl, colors) then return end
     table.insert(task.dressed, slotName)
-    -- Some modded hats are body pieces underneath (the Dryad crowns) and leave the hair on in
-    -- game. The renderer takes it off for anything in the hat slot without a cut, so the cut
-    -- is the hair itself.
-    local slotTags = slotName == "Helmet" and Ext.Types.Serialize(Ext.Template.GetTemplate(piece.tpl).Equipment.Slot) or {}
-    for _, slotTag in ipairs(slotTags) do if slotTag == "Headwear" or slotTag == "Hair" then return end end
-    local entity = #slotTags > 0 and Ext.Entity.Get(task.char)
-    local hairId
-    for _, attachment in ipairs(entity and entity.Visual and entity.Visual.Visual.Attachments or {}) do
+    if slotName ~= "Helmet" then return end
+    -- In game a hat with no cuts at all leaves the hair alone (circlets, the Dryad crowns), one
+    -- with cuts hides the hair and puts on the cut the model wears, or nothing if there's none
+    -- for that hair. The renderer hides it either way, so the portrait gets what the model has.
+    local entity = Ext.Entity.Get(task.char)
+    local worn = entity.ClientEquipmentVisuals and entity.ClientEquipmentVisuals.Equipment.Helmet
+    local wornItem = worn and worn.Item and worn.Item.Uuid and worn.Item.Uuid.EntityUuid
+    -- the old hat is still on the model, or this one's still loading. An empty entry is a hat
+    -- with no model for this body, nothing to wait for
+    if wornItem and (wornItem ~= piece.item or not worn.Loaded) then
+        task.notReady = true
+        return
+    end
+    local hairId, cutId
+    for _, attachment in ipairs(entity.Visual.Visual.Attachments) do
         local resource = attachment.Visual and attachment.Visual.VisualResource
+        if resource and resource.Slot == "HelmetHair" then cutId = resource.Guid end
         if resource and resource.Slot == "Hair" then hairId = resource.Guid end
     end
-    if not hairId then return end
+    local hat = Ext.Template.GetTemplate(piece.tpl).Equipment
+    for _, cut in ipairs(CUTS) do
+        if next(Ext.Types.Serialize(hat[cut])) then hairId = nil end
+    end
+    -- the renderer looks the cut up under whichever body the hat says it fits, which isn't always
+    -- yours (Dark Dancer's circlet only knows the human one). It's one character, so every body
+    -- the hat names gets the same cut.
     local races = {}
+    local hairCut = cutId or hairId
     local origTemplate = entity.ClientCharacter and entity.ClientCharacter.OriginalTemplate
     local current = entity.GameObjectVisual and Ext.Template.GetTemplate(entity.GameObjectVisual.RootTemplateId)
     for _, template in ipairs({ origTemplate, current }) do
-        if template and template.TemplateType == "character" then races[template.EquipmentRace] = hairId end
+        if template and template.TemplateType == "character" then races[template.EquipmentRace] = hairCut end
+    end
+    for raceId in pairs(Ext.Types.Serialize(hat.Visuals)) do races[raceId] = hairCut end
+    for raceId, parentId in pairs(Ext.Types.Serialize(hat.ParentRace)) do
+        races[raceId] = hairCut
+        if parentId ~= ZERO then races[parentId] = hairCut end
     end
     local standIn = Ext.Template.GetTemplate(STAND_IN.Helmet)
     for _, cut in ipairs(CUTS) do Ext.Types.Unserialize(standIn.Equipment[cut], races) end
@@ -243,7 +250,7 @@ local function request(task)
     addPreset("03Hair", preset("CharacterCreationHairColor", appearance.HairColor))
     addPreset("06Eyes", preset("CharacterCreationEyeColor", appearance.EyeColor))
     applyFace(appearance, scalars, vec3s, vec4s)
-    local head, hairTypes, cut, liveHair, hairs, hat = nil, {}, nil, {}, {}, {}
+    local head, hairTypes, cut, liveHair, hairs = nil, {}, nil, {}, {}
     for _, attachment in ipairs(visual.Attachments) do
         local resource = attachment.Visual and attachment.Visual.VisualResource
         if resource and resource.Slot == "HelmetHair" then cut = resource; hairs[#hairs + 1] = attachment.Visual end
@@ -251,7 +258,6 @@ local function request(task)
             liveHair[resource.Slot] = resource
             hairs[#hairs + 1] = attachment.Visual
         end
-        if resource and tostring(attachment.Flags):find("Armor") then hat[resource.Guid] = true end
         if resource and tostring(attachment.Flags):find("VisualSet") and resource.Slot ~= "NakedBody" then
             slots[#slots + 1] = { Slot = resource.Slot, Visual = resource.Guid, field_8 = resource.AttachBone }
             hairTypes[resource.Slot] = resource.HairType
@@ -295,14 +301,7 @@ local function request(task)
             slots[#slots + 1] = { Slot = slotName, Visual = resource.Guid, field_8 = resource.AttachBone }
         end
     end
-    -- The model already has the right cut on if it's wearing this hat, mods and all. Only
-    -- work it out when it isn't (still changing, or a look it doesn't have on).
-    local template = task.eq.Helmet and Ext.Template.GetTemplate(task.eq.Helmet.tpl)
-    local hatOn = false
-    for _, visualIds in pairs(template and template.Equipment and Ext.Types.Serialize(template.Equipment.Visuals) or {}) do
-        for _, visualId in ipairs(visualIds) do hatOn = hatOn or hat[visualId] == true end
-    end
-    if not hatOn then cut = task.eq.Helmet and hairTypes.Hair and hatHair(task.eq.Helmet.tpl, hairTypes.Hair, origTemplate.EquipmentRace) end
+    if task.notReady then return false end
     if cut then slots[#slots + 1] = { Slot = cut.Slot, Visual = cut.Guid, field_8 = cut.AttachBone } end
 
     local equipment = {}
