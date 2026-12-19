@@ -287,9 +287,20 @@ local function request(task)
             if resource.Slot == "Head" then head = head or attachment.Visual end
         end
     end
+    if head then
+        copyLive(head, "MakeupIntensity", FACE, scalars, vec3s, vec4s)
+    else
+        -- head mods (Elven Head Pack) leave the slot unnamed, the face is the piece with makeup
+        for _, attachment in ipairs(visual.Attachments) do
+            if tostring(attachment.Flags):find("VisualSet") and attachment.Visual
+                and copyLive(attachment.Visual, "MakeupIntensity", FACE, scalars, vec3s, vec4s) then
+                head = attachment.Visual
+                break
+            end
+        end
+    end
     -- still loading, or turned into something without a face
     if not head then return false end
-    copyLive(head, "MakeupIntensity", FACE, scalars, vec3s, vec4s)
     -- story colour changes like Shadowheart's white hair sit on top of the appearance
     for _, overrideId in ipairs(entity.MaterialParameterOverride and entity.MaterialParameterOverride.field_0 or {}) do
         local override = Ext.StaticData.Get(overrideId, "ScriptMaterialPresetOverride")
@@ -482,7 +493,8 @@ local function watch()
                     if #part > 36 then anyPaint = true end
                     for i = 1, #part do hash = (hash * 31 + part:byte(i)) % 2147483647 end
                 end
-                local sig = (anyPaint and "p" or "d") .. hash
+                -- without paint the host already knows everything, a new hash would only redraw it again
+                local sig = anyPaint and "p" .. hash or "d"
                 -- twice in a row, or it was only being redrawn
                 if told[charGuid] ~= sig and last[charGuid] == sig then
                     -- nothing to say about someone seen for the first time with nothing painted
