@@ -631,8 +631,14 @@ Net.Fx:SetHandler(function(data, peerId)
         if data.slot then target = uid(Osi.GetEquippedItem(charGuid, data.slot)) end
         if not target then return reply(userId, charGuid, LU(userId, "nothing worn there")) end
         if data.slot and Make.conjured(target) then return reply(userId, charGuid, LU(userId, "summoned weapons only last a few turns, they can't change look")) end
-        Fx.set(target, data.fx)
-        if data.scrub and data.slot then Make.scrub(target) end
+        if data.scrub and data.slot then
+            -- the effect picked for the piece isn't stuck, it stays
+            local picked = Fx.of(target)
+            Make.scrub(target)
+            Fx.set(target, picked)
+        else
+            Fx.set(target, data.fx)
+        end
         Ext.Timer.WaitFor(200, function() reply(userId, charGuid) end)
     end)
 end)
