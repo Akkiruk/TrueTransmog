@@ -279,12 +279,25 @@ end
 
 -- tags come with the look's template (Gale offering to eat a plain shirt), keep the real item's
 function Make.fixTags(itemGuid)
-    local itemVars = Ext.Entity.Get(itemGuid).Vars.TrueTransmog
+    local entity = Ext.Entity.Get(itemGuid)
+    local itemVars = entity.Vars.TrueTransmog
     if not itemVars or itemVars.look == itemVars.orig then return end
     local wanted = tagsOf(itemVars.orig, {})
     local haveTags = tagsOf(itemVars.look, tagsOf(Make.tpl(itemGuid), {}))
-    for tagId in pairs(haveTags) do
-        if not wanted[tagId] then Osi.ClearTag(itemGuid, tagId) end
+    -- ClearTag leaves template tags alone, a staff with a scimitar look stayed METAL and
+    -- WPN_SCIMITAR for anything that checks
+    if entity.ServerTemplateTag then
+        local list = {}
+        for tagId in pairs(wanted) do list[#list + 1] = tagId end
+        entity.ServerTemplateTag.Tags = list
+    end
+    if entity.Tag then
+        local keep = {}
+        for _, tagId in ipairs(entity.Tag.Tags) do
+            if wanted[tostring(tagId)] or not haveTags[tostring(tagId)] then keep[#keep + 1] = tagId end
+        end
+        entity.Tag.Tags = keep
+        entity:Replicate("Tag")
     end
     for tagId in pairs(wanted) do
         if not haveTags[tagId] then Osi.SetTag(itemGuid, tagId) end
@@ -556,6 +569,18 @@ local function finish(itemGuid, job)
     if sourceEntity and sourceEntity.ServerOwneeHistory and itemEntity.ServerOwneeHistory then
         itemEntity.ServerOwneeHistory.OriginalOwner = sourceEntity.ServerOwneeHistory.OriginalOwner
         itemEntity.ServerOwneeHistory.PreviousOwner = sourceEntity.ServerOwneeHistory.PreviousOwner
+    end
+    -- a new item starts out Common and not Known, Corellon's Grace came back from a restore that way
+    local oldServer = sourceEntity and sourceEntity.ServerItem
+    if oldServer then
+        local newItem = itemEntity.ServerItem
+        newItem.ItemType = oldServer.ItemType
+        newItem.PreviousLevel = oldServer.PreviousLevel
+        local flags = newItem.Flags.__Labels
+        for _, flag in ipairs({ "Known", "CanUse", "ClientSync1" }) do
+            if oldServer.Flags[flag] and not newItem.Flags[flag] then flags[#flags + 1] = flag end
+        end
+        newItem.Flags = flags
     end
     pcall(Make.clean, itemGuid)
     if job.dye then pcall(setDye, itemEntity, job.dye) end
