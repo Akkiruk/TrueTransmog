@@ -196,7 +196,7 @@ local function wearable(itemGuid, charGuid, change)
     if heldReason then return heldReason end
     local itemVars = Ext.Entity.Get(itemGuid).Vars.TrueTransmog
     if itemVars and itemVars.preview then return LC(charGuid, "still trying something on there") end
-    local story, retryable = Story.why(itemGuid, charGuid)
+    local story, retryable = Story.why(itemGuid, charGuid, change)
     if story and retryable then
         local now = Ext.Utils.MonotonicTime()
         if not change then

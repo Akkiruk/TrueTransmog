@@ -82,7 +82,7 @@ local function fitSlot(charGuid, slotName, wanted)
     if Make.light(wornItem) then return end
     if Make.look(wornItem) == wanted.look then return applyExtras(wornItem) end
     -- a story item that has to stay itself still takes the colour
-    if Story.why(wornItem, charGuid) then return applyExtras(wornItem) end
+    if Story.why(wornItem, charGuid, true) then return applyExtras(wornItem) end
     Apply(charGuid, slotName, wanted.look, wanted.dye, applyExtras, failed)
 end
 

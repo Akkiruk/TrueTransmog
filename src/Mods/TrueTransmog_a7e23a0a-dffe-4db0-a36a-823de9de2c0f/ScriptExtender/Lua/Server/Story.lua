@@ -3,8 +3,8 @@
 -- names it or its template, and no story database holds it right now. The copy gets the story
 -- flag back, so the game keeps treating it the same (can't sell it, camp chest, crime).
 Story = {}
--- items that already passed the database scan this session. The scan is the slow part, quests
--- don't start holding items you already carry, and the cheap checks below still run every time.
+-- items that already passed the database scan, only for the window's padlocks. Story lists do
+-- pick up items you already carry (can't-sell lists), so a real swap always scans again.
 Story.ok = {}
 Story.held = {}
 
@@ -37,7 +37,7 @@ end
 -- why this story item can't be swapped, or nil when it can (or isn't one). The second value
 -- is true when it's only a story database holding it: those don't always get cleaned up after
 -- the quest (Night Walkers on some evil runs), so the player gets to decide.
--- fresh skips the cache, for swaps nobody asked for (restore, Keep my look give-back)
+-- fresh skips the cache, for anything about to really swap the item
 function Story.why(itemGuid, charGuid, fresh)
     if not Story.real(itemGuid) then return end
     local ttVars = Ext.Entity.Get(itemGuid).Vars.TrueTransmog
