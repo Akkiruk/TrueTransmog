@@ -134,7 +134,7 @@ end)
 local redrawLater = {}
 local function redraw(itemGuid)
     if Osi.IsEquipped(itemGuid) ~= 1 or BLACKLIST[uid(Osi.GetTemplate(itemGuid)) or ""] then return end
-    if Osi.IsStoryItem(itemGuid) == 1 and Story.why(itemGuid) then return end
+    if Osi.IsStoryItem(itemGuid) == 1 and Story.why(itemGuid, nil, true) then return end
     local charGuid = uid(Osi.GetDirectInventoryOwner(itemGuid))
     if not charGuid or Osi.IsCharacter(charGuid) ~= 1 then return end
     if Osi.IsInCombat(charGuid) == 1 then

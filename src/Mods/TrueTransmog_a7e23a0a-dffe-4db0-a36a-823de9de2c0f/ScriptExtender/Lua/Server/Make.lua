@@ -277,12 +277,13 @@ local function tagsOf(templateId, tags)
     return tags
 end
 
--- tags come with the look's template (Gale offering to eat a plain shirt), keep the real item's
-function Make.fixTags(itemGuid)
+-- tags come with the look's template (Gale offering to eat a plain shirt), keep the real item's.
+-- keepFrom: the template whose tags it should have instead, "" for none
+function Make.fixTags(itemGuid, keepFrom)
     local entity = Ext.Entity.Get(itemGuid)
     local itemVars = entity.Vars.TrueTransmog
-    if not itemVars or itemVars.look == itemVars.orig then return end
-    local wanted = tagsOf(itemVars.orig, {})
+    if not itemVars or (not keepFrom and itemVars.look == itemVars.orig) then return end
+    local wanted = tagsOf(keepFrom or itemVars.orig, {})
     local haveTags = tagsOf(itemVars.look, tagsOf(Make.tpl(itemGuid), {}))
     -- ClearTag leaves template tags alone, a staff with a scimitar look stayed METAL and
     -- WPN_SCIMITAR for anything that checks
@@ -546,7 +547,6 @@ local function finish(itemGuid, job)
         for _, oldGuid in ipairs(job.replace or {}) do
             if Ext.Entity.Get(oldGuid) and Story.real(oldGuid) then
                 story = true
-                Story.ok[itemGuid] = Story.ok[oldGuid]
                 break
             end
         end
@@ -554,6 +554,10 @@ local function finish(itemGuid, job)
     if (Osi.IsStoryItem(itemGuid) == 1) ~= story then Osi.SetStoryItem(itemGuid, story and 1 or 0) end
     if job.preview or job.cosmetic then
         itemEntity.Vars.TrueTransmog = { orig = job.look, look = job.look, preview = job.preview, cosmetic = job.cosmetic, clean = true }
+        -- a try-on gets the real item's tags, a looks-only piece none at all
+        local realEntity = job.preview and Ext.Entity.Get(job.preview)
+        local realVars = realEntity and realEntity.Vars.TrueTransmog
+        pcall(Make.fixTags, itemGuid, realEntity and (realVars and realVars.orig or Make.tpl(job.preview)) or "")
     -- a restored item is back on its own template and only needs remembering for a story name
     elseif not job.plain or job.text then
         itemEntity.Vars.TrueTransmog = { orig = job.orig, look = job.look, name = not job.plain and job.name or nil, text = job.text, story = story,

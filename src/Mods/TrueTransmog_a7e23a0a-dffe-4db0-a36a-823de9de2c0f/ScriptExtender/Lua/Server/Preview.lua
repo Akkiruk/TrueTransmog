@@ -116,7 +116,7 @@ local function lookNow(charGuid, slotName, lookId, onDone, onFail)
     end
     local realItem = wornItem
     if preview then realItem = preview.real and Ext.Entity.Get(preview.real) and preview.real or nil end
-    local story = realItem and Story.why(realItem, charGuid)
+    local story = realItem and Story.why(realItem, charGuid, true)
     if story then return onFail(story) end
     if not realItem and not COSMETIC[slotName] then return onFail(LC(charGuid, "nothing equipped there")) end
     local heldReason = realItem and Make.held(realItem, charGuid)
