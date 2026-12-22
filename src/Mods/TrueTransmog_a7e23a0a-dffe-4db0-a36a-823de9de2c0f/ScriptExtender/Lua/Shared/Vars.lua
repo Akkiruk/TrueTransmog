@@ -91,6 +91,20 @@ function gripOf(templateId)
     return ok and equipType and equipType.Name or nil
 end
 
+-- A versatile weapon held one-handed (dual wielding, a shield) is sheathed on its type's
+-- versatile bone, and daggers, maces and the rest have none. A staff with a dagger look just
+-- vanished on the back. Real weapons of those types are never versatile, so only copies see this.
+local function fillSheaths()
+    for _, typeId in ipairs(Ext.StaticData.GetAll("EquipmentType")) do
+        local equipType = Ext.StaticData.Get(typeId, "EquipmentType")
+        if equipType.BoneVersatileSheathed == "NONE" and equipType.BoneMainSheathed ~= "NONE" then
+            equipType.BoneVersatileSheathed = equipType.BoneMainSheathed
+        end
+    end
+end
+Ext.Events.SessionLoaded:Subscribe(fillSheaths)
+Ext.Events.ResetCompleted:Subscribe(fillSheaths)
+
 function handsFit(slotName, statsName, templateId, lookId)
     local template = Ext.Template.GetTemplate(lookId or "")
     local realHands, lookHands = handsOf(statsName), template and handsOf(template.Stats)
