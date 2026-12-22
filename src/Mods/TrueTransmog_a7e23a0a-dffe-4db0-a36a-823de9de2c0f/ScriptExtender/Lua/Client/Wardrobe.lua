@@ -776,14 +776,13 @@ local function fillOpts()
             if source ~= GAME then sources[#sources + 1] = source end
         end
     end
-    if #sources == 0 then
-        wardrobe.src = nil
-    else
+    -- a mod picked on another slot stays picked, this slot just has nothing from it
+    if wardrobe.src and wardrobe.src ~= MODS and wardrobe.src ~= GAME and not listed[wardrobe.src] then sources[#sources + 1] = wardrobe.src end
+    if #sources > 0 or wardrobe.src then
         table.sort(sources, function(first, second) return first:lower() < second:lower() end)
         table.insert(sources, 1, MODS)
         table.insert(sources, 1, GAME)
         table.insert(sources, 1, ANY_SRC)
-        if wardrobe.src and wardrobe.src ~= MODS and not listed[wardrobe.src] then wardrobe.src = nil end
         local combo = panel:AddCombo("##src")
         local labels = {}
         for i, source in ipairs(sources) do labels[i] = L(source) end
@@ -910,7 +909,7 @@ local function filter()
     end
     if ui.empty then
         local none = wardrobe.favOnly and L("No favourites here yet. Right-click something in the list to add it.")
-            or query == "" and wardrobe.mode == "looks" and L(foundOnly() and FOUND_NONE or "No looks for this slot.") or L("Nothing matches that.")
+            or query == "" and not wardrobe.src and wardrobe.mode == "looks" and L(foundOnly() and FOUND_NONE or "No looks for this slot.") or L("Nothing matches that.")
         ui.empty.Label = shownCount > 0 and "" or none
         ui.empty.Visible = shownCount == 0
     end
