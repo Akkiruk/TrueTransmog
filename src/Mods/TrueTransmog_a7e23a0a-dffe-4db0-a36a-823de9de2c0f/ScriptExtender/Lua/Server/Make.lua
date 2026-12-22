@@ -482,6 +482,9 @@ local function setDye(entity, color)
     entity:Replicate("ItemDye")
 end
 
+-- jobs that gave up waiting, their item can still turn up late
+local timedOut = {}
+
 local function nextJob()
     if current or #Make.queue == 0 then return end
     current = table.remove(Make.queue, 1)
@@ -490,6 +493,13 @@ local function nextJob()
     local template = job.tpl and Ext.Template.GetTemplate(job.tpl)
     local ok, err = false, LC(job.equip or job.dest, "that look can't be used safely")
     if template then
+        -- moving an item also fires TemplateAddedTo, and the piece just taken off usually has
+        -- the same look. Taking that one for the new item deleted the wrong thing and left the
+        -- real copy behind as a duplicate.
+        job.before = {}
+        for _, itemEntity in ipairs(Ext.Entity.GetAllEntitiesWithComponent("ServerItem")) do
+            if itemEntity.ServerItem.Template and itemEntity.ServerItem.Template.Id == job.tpl then job.before[itemEntity.Uuid.EntityUuid] = true end
+        end
         -- copies, the template's own array changes under you
         local oldStats, oldList = template.Stats, listOf(job.tpl)
         -- whatever goes wrong in here, the template has to come out the way it was
@@ -510,6 +520,8 @@ local function nextJob()
     Ext.Timer.WaitFor(3000, function()
         if current == job then
             current = nil
+            job.lateUntil = Ext.Utils.MonotonicTime() + 30000
+            timedOut[#timedOut + 1] = job
             if job.fail then job.fail(LC(job.equip or job.dest, "the new item never showed up")) end
             nextJob()
         end
@@ -643,8 +655,22 @@ local function finish(itemGuid, job)
 end
 
 Ext.Osiris.RegisterListener("TemplateAddedTo", 4, "after", function(templateId, object, holder, addType)
-    local job = current
-    if not job or uid(templateId) ~= job.tpl or uid(holder) ~= job.dest then return end
+    local job, itemGuid = current, uid(object)
+    if not job or uid(templateId) ~= job.tpl or uid(holder) ~= job.dest or job.before[itemGuid] then
+        -- the job already failed and the old piece is still there, so this one is extra.
+        -- anything we made has a recent entry, those are only moving around
+        for i = #timedOut, 1, -1 do
+            local lateJob = timedOut[i]
+            if lateJob.lateUntil < Ext.Utils.MonotonicTime() then
+                table.remove(timedOut, i)
+            elseif uid(templateId) == lateJob.tpl and not lateJob.before[itemGuid] and not Make.recent[itemGuid] then
+                table.remove(timedOut, i)
+                Ext.Utils.PrintWarning("[TrueTransmog] removing a copy that came too late: " .. itemGuid)
+                return Make.delete(itemGuid)
+            end
+        end
+        return
+    end
     current = nil
     local ok, err = pcall(finish, uid(object), job)
     if not ok then
