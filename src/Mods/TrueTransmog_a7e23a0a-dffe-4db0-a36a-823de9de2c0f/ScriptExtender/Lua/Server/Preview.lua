@@ -268,7 +268,10 @@ function Preview.keep(charGuid, onDone, onFail)
         if dyePreview then
             Preview.dyes[charGuid] = nil
             local entity = Ext.Entity.Get(dyePreview.item)
-            if entity then entity.Vars.TrueTransmog_Dye = nil end
+            if entity then
+                entity.Vars.TrueTransmog_Dye = nil
+                Outfits.touchUp(charGuid, dyePreview.slot, "dye", Make.dyeOf(dyePreview.item))
+            end
             return accept()
         end
         local preview = Preview.cur[charGuid]

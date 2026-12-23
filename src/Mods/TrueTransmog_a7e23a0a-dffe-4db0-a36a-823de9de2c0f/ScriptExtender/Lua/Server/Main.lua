@@ -163,6 +163,8 @@ Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function(level, 
         tidyConjured(party)
         tidyHands(party)
         Convert.run()
+        -- saved with a swap still waiting for its look
+        for _, charGuid in ipairs(party) do Outfits.catchUp(charGuid) end
         Found.count(party)
         Portrait.all()
     end)
@@ -172,6 +174,7 @@ Ext.Osiris.RegisterListener("CharacterJoinedParty", 1, "after", function(charGui
     charGuid = uid(charGuid)
     if charGuid then grantSpells(charGuid) end
     Outfits.load(partyList())
+    if charGuid then Outfits.catchUp(charGuid) end
 end)
 
 -- previews and cosmetic pieces only exist while they're on
@@ -647,6 +650,7 @@ Net.Fx:SetHandler(function(data, peerId)
             Fx.set(target, picked)
         else
             Fx.set(target, data.fx)
+            if data.slot then Outfits.touchUp(charGuid, data.slot, "fx", data.fx or false) end
         end
         Ext.Timer.WaitFor(200, function() reply(userId, charGuid) end)
     end)
@@ -662,7 +666,7 @@ local function outfitOp(data, userId, charGuid)
         Outfits.keep(charGuid, data.on == true)
     elseif data.op == "keepWeapons" then
         Outfits.keepWeapons(charGuid, data.on == true)
-        -- no look changed, and mid fight reply would note down gear that's still waiting for its kept look
+        -- no look changed, nothing to note down
         return Net.Wardrobe:SendToClient(readState(charGuid, userId), userId)
     elseif data.op == "wear" then
         err = Outfits.wear(charGuid, data.name, data.colors == true)

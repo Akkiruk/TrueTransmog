@@ -2,7 +2,7 @@
 -- "Keep my look" remembers what you look like right now and puts it on new gear the moment
 -- you equip it. Saved outfits are named ones you can switch to any time. Party outfits are
 -- the same for everyone at once and live in the save, not on one character.
-Outfits = { pending = {}, keepers = {} }
+Outfits = { keepers = {} }
 
 local MAX = 30
 
@@ -35,9 +35,18 @@ function Outfits.load(partyChars)
     end
 end
 
+-- looks can't change mid fight. The slot is marked until its gear has the kept look, in the save too
+local function setWaiting(charGuid, slotName, on)
+    local outfits = readOutfits(charGuid)
+    if not outfits.keep or ((outfits.waiting or {})[slotName] == true) == on then return end
+    outfits.waiting = outfits.waiting or {}
+    outfits.waiting[slotName] = on or nil
+    writeOutfits(charGuid, outfits)
+end
+
 -- old: what was kept before. An empty slot keeps that, and so does one with a spell weapon or a torch
 -- in hand. A cosmetic piece that came off is gone for good, so that one doesn't.
-local function snapshot(charGuid, old)
+local function snapshot(charGuid, old, waiting)
     local kept = {}
     local torchLit = Make.lightOut(charGuid)
     for _, slotName in ipairs(SLOTS) do
@@ -50,7 +59,9 @@ local function snapshot(charGuid, old)
             itemEntity = itemGuid and Ext.Entity.Get(itemGuid)
             itemVars = itemEntity and itemEntity.Vars.TrueTransmog
         end
-        if not itemEntity or torchLit and slotName:find("^Melee") or Make.conjured(itemGuid) then
+        if waiting and waiting[slotName] and old and old[slotName] then
+            kept[slotName] = old[slotName]
+        elseif not itemEntity or torchLit and slotName:find("^Melee") or Make.conjured(itemGuid) then
             local before = old and old[slotName]
             kept[slotName] = before and not before.cosmetic and before or nil
         else
@@ -70,12 +81,16 @@ end
 local function fitSlot(charGuid, slotName, wanted)
     local wornItem = uid(Osi.GetEquippedItem(charGuid, slotName))
     local function applyExtras(itemGuid)
+        setWaiting(charGuid, slotName, false)
         if not itemGuid or not Ext.Entity.Get(itemGuid) then return end
         if Make.dyeOf(itemGuid) ~= wanted.dye then Dyes.apply(itemGuid, wanted.dye) end
         if wanted.fx ~= nil and Fx.of(itemGuid) ~= (wanted.fx or nil) then Fx.set(itemGuid, wanted.fx or nil) end
     end
     local function failed()
-        if Osi.IsInCombat(charGuid) == 1 then Outfits.pending[charGuid] = true else applyExtras(wornItem) end
+        local fighting = Osi.IsInCombat(charGuid) == 1
+        if not fighting then applyExtras(wornItem) end
+        -- a coating or Magic Weapon blocks it as well, try again after the next fight
+        if fighting or wornItem and Ext.Entity.Get(wornItem) and Make.held(wornItem, charGuid) then setWaiting(charGuid, slotName, true) end
     end
     if not wornItem then
         if wanted.cosmetic and COSMETIC[slotName] then Apply(charGuid, slotName, wanted.look, wanted.dye, applyExtras, failed) end
@@ -122,6 +137,9 @@ local function dropWeapons(outfits)
     for slotName in pairs(outfits.cur or {}) do
         if weaponSlot(slotName) then outfits.cur[slotName] = nil end
     end
+    for slotName in pairs(outfits.waiting or {}) do
+        if weaponSlot(slotName) then outfits.waiting[slotName] = nil end
+    end
 end
 
 -- after a change from the wardrobe or the spell, so keep follows what you picked.
@@ -129,16 +147,27 @@ end
 function Outfits.remember(charGuid, changedSlot)
     local outfits = readOutfits(charGuid)
     if not outfits.keep then return end
+    if changedSlot and outfits.waiting then outfits.waiting[changedSlot] = nil end
     if changedSlot and outfits.cur and not Osi.GetEquippedItem(charGuid, changedSlot) then outfits.cur[changedSlot] = nil end
-    outfits.cur = snapshot(charGuid, outfits.cur)
+    outfits.cur = snapshot(charGuid, outfits.cur, outfits.waiting)
     dropWeapons(outfits)
+    writeOutfits(charGuid, outfits)
+end
+
+-- dyes and effects do work mid fight, so the look that's waiting takes those along
+function Outfits.touchUp(charGuid, slotName, part, value)
+    local outfits = readOutfits(charGuid)
+    local wanted = outfits.waiting and outfits.waiting[slotName] and outfits.cur and outfits.cur[slotName]
+    if not wanted or Make.light(uid(Osi.GetEquippedItem(charGuid, slotName))) then return end
+    wanted[part] = value
     writeOutfits(charGuid, outfits)
 end
 
 function Outfits.keep(charGuid, on)
     local outfits = readOutfits(charGuid)
     outfits.keep = on or nil
-    outfits.cur = on and snapshot(charGuid, outfits.cur) or nil
+    outfits.cur = on and snapshot(charGuid, outfits.cur, outfits.waiting) or nil
+    if not on then outfits.waiting = nil end
     writeOutfits(charGuid, outfits)
     -- still ticked from last time, so note what's in hand now
     if on and outfits.noWeapons then Outfits.keepWeapons(charGuid, false) end
@@ -159,6 +188,7 @@ end
 
 -- a kept colour got changed by hand, keep the new one
 function Outfits.relock(charGuid, slotName, dye)
+    Outfits.touchUp(charGuid, slotName, "dye", dye)
     local outfits = readOutfits(charGuid)
     local locked = outfits.locks and outfits.locks[slotName]
     if not locked or not dye then return end
@@ -246,7 +276,10 @@ local function wearSlots(charGuid, slots, charFx)
     local outfits = readOutfits(charGuid)
     if outfits.keep then
         outfits.cur = outfits.cur or {}
-        for slotName, wanted in pairs(slots) do outfits.cur[slotName] = wanted end
+        for slotName, wanted in pairs(slots) do
+            outfits.cur[slotName] = wanted
+            if outfits.waiting then outfits.waiting[slotName] = nil end
+        end
         dropWeapons(outfits)
         writeOutfits(charGuid, outfits)
     end
@@ -354,9 +387,10 @@ Ext.Osiris.RegisterListener("Equipped", 2, "after", function(itemGuid, charGuid)
             -- nothing was worn there before, so this piece's look is the one to keep
             outfits.cur = outfits.cur or {}
             outfits.cur[slotName] = { look = Make.look(itemGuid), dye = Make.dyeOf(itemGuid), fx = Fx.of(itemGuid) or false }
+            if outfits.waiting then outfits.waiting[slotName] = nil end
             writeOutfits(charGuid, outfits)
         elseif Osi.IsInCombat(charGuid) == 1 then
-            Outfits.pending[charGuid] = true
+            setWaiting(charGuid, slotName, true)
         else
             fitSlot(charGuid, slotName, wanted)
             -- new gear vanishing on its own looks like a bug unless you know why
@@ -397,7 +431,7 @@ function Outfits.keepWeapons(charGuid, on)
         -- oldWeapons stays, one of those can still be on its way back
         outfits.noWeapons = nil
         if outfits.keep then
-            local worn = snapshot(charGuid, outfits.cur)
+            local worn = snapshot(charGuid, outfits.cur, outfits.waiting)
             for _, slotName in ipairs(SLOTS) do
                 if weaponSlot(slotName) then outfits.cur[slotName] = worn[slotName] end
             end
@@ -475,17 +509,28 @@ Ext.Osiris.RegisterListener("Unequipped", 2, "after", function(itemGuid, charGui
     end)
 end)
 
--- looks can't change mid fight, catch up after
+-- give gear from the fight its kept look. A body can't put things on, that waits for Resurrected
+function Outfits.catchUp(charGuid)
+    local outfits = readOutfits(charGuid)
+    if not outfits.keep or not next(outfits.waiting or {}) or Osi.IsInCombat(charGuid) == 1 or Osi.IsDead(charGuid) == 1 then return end
+    local slots = {}
+    for slotName in pairs(outfits.waiting) do slots[slotName] = outfits.cur and outfits.cur[slotName] end
+    fitAll(charGuid, slots)
+end
+
+Ext.Osiris.RegisterListener("Resurrected", 1, "after", function(charGuid)
+    charGuid = uid(charGuid)
+    if charGuid and Outfits.keepers[charGuid] then Ext.Timer.WaitFor(1000, function() Outfits.catchUp(charGuid) end) end
+end)
+
 Ext.Osiris.RegisterListener("LeftCombat", 2, "after", function(charGuid)
     charGuid = uid(charGuid)
     if not charGuid then return end
     local leftItems = leftover[charGuid]
     leftover[charGuid] = nil
-    if not Outfits.pending[charGuid] and not leftItems then return end
-    Outfits.pending[charGuid] = nil
+    if not Outfits.keepers[charGuid] and not leftItems then return end
     Ext.Timer.WaitFor(1000, function()
-        local outfits = readOutfits(charGuid)
-        if outfits.keep and outfits.cur then fitAll(charGuid, outfits.cur) end
+        Outfits.catchUp(charGuid)
         for itemGuid in pairs(leftItems or {}) do
             if Ext.Entity.Get(itemGuid) then Outfits.giveBack(charGuid, itemGuid) end
         end

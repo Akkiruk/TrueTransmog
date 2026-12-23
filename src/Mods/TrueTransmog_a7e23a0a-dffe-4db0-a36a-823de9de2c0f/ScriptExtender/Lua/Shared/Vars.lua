@@ -4,6 +4,7 @@ local serverOnly = { Server = true, Client = false, Persistent = true }
 -- on a made item: { orig = template it started as, look = look template, name = loca handle, text = story name }
 Ext.Vars.RegisterUserVariable("TrueTransmog", serverOnly)
 -- on a character: { list = { { name, slots } }, keep = true or nil, cur = slots it keeps,
+-- waiting = { [slot] = true } for gear from a fight that doesn't have its kept look yet,
 -- noWeapons = keep leaves weapons alone, oldWeapons = { [item] = kept look it still has from before that } }
 Ext.Vars.RegisterUserVariable("TrueTransmog_Outfits", serverOnly)
 -- on an item while a dye is only tried on: { color = what it had, or false }
