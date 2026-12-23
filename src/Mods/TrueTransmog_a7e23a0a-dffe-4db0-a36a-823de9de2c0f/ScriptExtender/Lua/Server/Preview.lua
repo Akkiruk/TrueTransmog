@@ -277,7 +277,10 @@ function Preview.keep(charGuid, onDone, onFail)
             if preview.real and uid(Osi.GetEquippedItem(charGuid, preview.slot)) ~= preview.real then
                 return refuse(LC(charGuid, "your own piece isn't back on, try again"))
             end
-            ApplyNow(charGuid, preview.slot, preview.look, nil, accept, refuse)
+            ApplyNow(charGuid, preview.slot, preview.look, nil, function()
+                Outfits.remember(charGuid, preview.slot)
+                accept()
+            end, refuse)
         end)
     end, onFail)
 end

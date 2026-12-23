@@ -35,7 +35,8 @@ function Outfits.load(partyChars)
     end
 end
 
--- old: what was kept before. A spell weapon or a torch in hand keeps that instead of its own look
+-- old: what was kept before. An empty slot keeps that, and so does one with a spell weapon or a torch
+-- in hand. A cosmetic piece that came off is gone for good, so that one doesn't.
 local function snapshot(charGuid, old)
     local kept = {}
     local torchLit = Make.lightOut(charGuid)
@@ -49,9 +50,10 @@ local function snapshot(charGuid, old)
             itemEntity = itemGuid and Ext.Entity.Get(itemGuid)
             itemVars = itemEntity and itemEntity.Vars.TrueTransmog
         end
-        if torchLit and slotName:find("^Melee") or itemEntity and Make.conjured(itemGuid) then
-            kept[slotName] = old and old[slotName]
-        elseif itemEntity then
+        if not itemEntity or torchLit and slotName:find("^Melee") or Make.conjured(itemGuid) then
+            local before = old and old[slotName]
+            kept[slotName] = before and not before.cosmetic and before or nil
+        else
             kept[slotName] = { look = Make.look(itemGuid), dye = Make.dyeOf(itemGuid), fx = Fx.of(itemGuid) or false, cosmetic = itemVars and itemVars.cosmetic or nil }
         end
     end
@@ -122,10 +124,12 @@ local function dropWeapons(outfits)
     end
 end
 
--- after a change from the wardrobe or the spell, so keep follows what you picked
-function Outfits.remember(charGuid)
+-- after a change from the wardrobe or the spell, so keep follows what you picked.
+-- changedSlot: the one that got a new look. Its old one is out even if the piece didn't go back on.
+function Outfits.remember(charGuid, changedSlot)
     local outfits = readOutfits(charGuid)
     if not outfits.keep then return end
+    if changedSlot and outfits.cur and not Osi.GetEquippedItem(charGuid, changedSlot) then outfits.cur[changedSlot] = nil end
     outfits.cur = snapshot(charGuid, outfits.cur)
     dropWeapons(outfits)
     writeOutfits(charGuid, outfits)
@@ -134,7 +138,7 @@ end
 function Outfits.keep(charGuid, on)
     local outfits = readOutfits(charGuid)
     outfits.keep = on or nil
-    outfits.cur = on and snapshot(charGuid) or nil
+    outfits.cur = on and snapshot(charGuid, outfits.cur) or nil
     writeOutfits(charGuid, outfits)
     -- still ticked from last time, so note what's in hand now
     if on and outfits.noWeapons then Outfits.keepWeapons(charGuid, false) end

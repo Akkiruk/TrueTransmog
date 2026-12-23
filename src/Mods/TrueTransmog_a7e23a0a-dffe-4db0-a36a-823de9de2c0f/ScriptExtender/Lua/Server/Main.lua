@@ -93,7 +93,7 @@ function tidyHands(party)
             local itemVars = itemGuid and HANDS[slotName] and Ext.Entity.Get(itemGuid).Vars.TrueTransmog
             local template = itemVars and itemVars.look ~= itemVars.orig and not itemVars.preview and Ext.Template.GetTemplate(itemVars.look or "")
             if template and not handsFit(slotName, Make.stats(itemGuid), itemVars.orig, itemVars.look) then
-                Restore(charGuid, slotName, function() Outfits.remember(charGuid) end, function() end)
+                Restore(charGuid, slotName, function() Outfits.remember(charGuid, slotName) end, function() end)
             end
         end
     end
@@ -380,7 +380,7 @@ local function copyLook(caster, target)
         ApplyNow(caster, slotName, lookId, dye,
             function()
                 release()
-                Outfits.remember(caster)
+                Outfits.remember(caster, slotName)
             end,
             function(reason)
                 release()
@@ -519,6 +519,7 @@ Net.Apply:SetHandler(function(data, peerId)
         ApplyNow(charGuid, slotName, lookId, nil,
             function()
                 release()
+                Outfits.remember(charGuid, slotName)
                 reply(userId, charGuid)
             end,
             function(reason)
@@ -615,7 +616,10 @@ Net.Restore:SetHandler(function(data, peerId)
             reply(userId, charGuid, reason)
         end
         if data.all then return restoreAll(charGuid, function() finish() end) end
-        RestoreNow(charGuid, slotName, function() finish() end, finish)
+        RestoreNow(charGuid, slotName, function()
+            Outfits.remember(charGuid, slotName)
+            finish()
+        end, finish)
     end)
 end)
 
@@ -658,7 +662,7 @@ local function outfitOp(data, userId, charGuid)
         Outfits.keep(charGuid, data.on == true)
     elseif data.op == "keepWeapons" then
         Outfits.keepWeapons(charGuid, data.on == true)
-        -- no look changed, and reply would forget the kept look of any slot that's empty right now
+        -- no look changed, and mid fight reply would note down gear that's still waiting for its kept look
         return Net.Wardrobe:SendToClient(readState(charGuid, userId), userId)
     elseif data.op == "wear" then
         err = Outfits.wear(charGuid, data.name, data.colors == true)
