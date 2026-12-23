@@ -135,9 +135,9 @@ function Outfits.keep(charGuid, on)
     local outfits = readOutfits(charGuid)
     outfits.keep = on or nil
     outfits.cur = on and snapshot(charGuid) or nil
-    outfits.oldWeapons = nil
-    dropWeapons(outfits)
     writeOutfits(charGuid, outfits)
+    -- still ticked from last time, so note what's in hand now
+    if on and outfits.noWeapons then Outfits.keepWeapons(charGuid, false) end
 end
 
 -- colours that stay when other gear goes on in that slot: { Breast = { Cloth_Primary = hex } }
@@ -390,21 +390,31 @@ end
 function Outfits.keepWeapons(charGuid, on)
     local outfits = readOutfits(charGuid)
     if on then
-        outfits.noWeapons, outfits.oldWeapons = nil, nil
-        if outfits.keep then outfits.cur = snapshot(charGuid, outfits.cur) end
+        -- oldWeapons stays, one of those can still be on its way back
+        outfits.noWeapons = nil
+        if outfits.keep then
+            local worn = snapshot(charGuid, outfits.cur)
+            for _, slotName in ipairs(SLOTS) do
+                if weaponSlot(slotName) then outfits.cur[slotName] = worn[slotName] end
+            end
+        end
         return writeOutfits(charGuid, outfits)
     end
     local old = {}
     local function check(itemGuid)
+        if not weaponSlot(Make.slot(itemGuid)) then return end
         local itemVars, wanted = keptOn(charGuid, itemGuid)
         if itemVars then old[itemGuid] = wanted end
     end
-    for _, slotName in ipairs(SLOTS) do
-        local itemGuid = weaponSlot(slotName) and uid(Osi.GetEquippedItem(charGuid, slotName))
-        if itemGuid then check(itemGuid) end
+    -- everything carried, not just what's in hand. putAway forgets on a load, and the weapon behind the torch is one too
+    for _, itemGuid in ipairs(Ext.Vars.GetEntitiesWithVariable("TrueTransmog") or {}) do
+        local ok, owner = pcall(Osi.GetInventoryOwner, itemGuid)
+        if ok and uid(owner) == charGuid then check(itemGuid) end
     end
-    -- put away for a torch
-    for itemGuid in pairs(putAway[charGuid] or {}) do check(itemGuid) end
+    -- these still get handled if someone else has them by now
+    for _, waiting in ipairs({ leftover[charGuid] or {}, putAway[charGuid] or {} }) do
+        for itemGuid in pairs(waiting) do check(itemGuid) end
+    end
     outfits.noWeapons, outfits.oldWeapons = true, old
     dropWeapons(outfits)
     writeOutfits(charGuid, outfits)
