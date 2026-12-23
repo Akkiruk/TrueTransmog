@@ -121,7 +121,7 @@ end
 
 local function fromTL()
     if not Ext.Mod.IsModLoaded("8b3a27a9-d140-2d08-6aae-aea20029bcbf") then return end
-    for _, dbRow in ipairs(Osi.DB_WW_TL_ArmorComponents:Get(nil, nil, nil, nil, nil, nil, nil, nil) or {}) do
+    for _, dbRow in ipairs(ModRows("DB_WW_TL_ArmorComponents", nil, nil, nil, nil, nil, nil, nil, nil)) do
         addLook(KIND[dbRow[6] or ""], uid(dbRow[1]))
     end
 end

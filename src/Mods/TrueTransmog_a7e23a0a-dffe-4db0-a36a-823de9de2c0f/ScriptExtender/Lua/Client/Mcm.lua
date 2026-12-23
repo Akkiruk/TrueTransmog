@@ -12,6 +12,6 @@ end
 
 Ext.Events.SessionLoaded:Subscribe(function()
     if not MCM then return end
-    MCM.EventButton.RegisterCallback("open_wardrobe", openForSelected)
-    MCM.Keybinding.SetCallback("key_open_wardrobe", openForSelected)
+    if MCM.EventButton then MCM.EventButton.RegisterCallback("open_wardrobe", openForSelected) end
+    if MCM.Keybinding then MCM.Keybinding.SetCallback("key_open_wardrobe", openForSelected) end
 end)

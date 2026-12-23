@@ -46,7 +46,13 @@ function Newest(charGuid, slotName)
     return function() return newest[lockKey] == ticket end
 end
 
-local FADE = "af330e86-7335-b20c-ce70-6df8539d4597"
+-- rows of another mod's story database, none if it isn't there. Being loaded says nothing about
+-- that, FED dropped one in an update. SE 32 and older throw on a missing one instead of giving nil
+function ModRows(dbName, ...)
+    local ok, dbRows = pcall(function(...) return Osi[dbName]:Get(...) end, ...)
+    return ok and dbRows or {}
+end
+
 local current
 
 -- variables outlive the item in the save, so they go first or every change leaves some behind
@@ -606,8 +612,9 @@ local function finish(itemGuid, job)
     pcall(Make.clean, itemGuid)
     if job.dye then pcall(setDye, itemEntity, job.dye) end
     if job.ware then itemEntity.ServerItem.DontAddToHotbar = true end
-    -- Fade only marks items as done when they leave a character, ours never did
-    if Ext.Mod.IsModLoaded(FADE) then Osi.DB_FED_ItemAlreadyRandomized(itemGuid) end
+    -- FED up to 1.0.0.24 rerolls items it hasn't marked as done, and ours never left a character
+    -- to get marked. 1.0.0.26 picks its loot before the item exists and has no such database
+    pcall(function() Osi.DB_FED_ItemAlreadyRandomized(itemGuid) end)
     -- so keeping a look doesn't treat our own swap as new gear
     Make.mark(itemGuid)
     if job.preview or job.cosmetic then Make.temp[itemGuid] = true end

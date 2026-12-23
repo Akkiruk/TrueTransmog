@@ -3,7 +3,6 @@ Convert = { busy = false, waiting = false, report = {} }
 
 local TL_TAG = "f4a99f6c-34e9-4958-9ce7-3b4d01e61e07"
 
--- asking Osi for a db that isn't there throws on SE 32 and older, so go by the mod list
 local function tlLoaded()
     return Ext.Mod.IsModLoaded("8b3a27a9-d140-2d08-6aae-aea20029bcbf")
 end
@@ -71,7 +70,7 @@ local function cleanStatuses(partyChars)
 end
 
 local function dropRows(itemGuid)
-    for _, dbRow in ipairs(Osi.DB_WW_TL_TransmogrificationStatsSources:Get(nil, nil) or {}) do
+    for _, dbRow in ipairs(ModRows("DB_WW_TL_TransmogrificationStatsSources", nil, nil)) do
         if uid(dbRow[2]) == itemGuid then Osi.DB_WW_TL_TransmogrificationStatsSources:Delete(dbRow[1], dbRow[2]) end
     end
 end
@@ -129,7 +128,7 @@ function Convert.run(fresh)
     local hostGuid = hostChar()
 
     -- transmog -> its source, following chains of copies of copies
-    local dbRows = Osi.DB_WW_TL_TransmogrificationStatsSources:Get(nil, nil) or {}
+    local dbRows = ModRows("DB_WW_TL_TransmogrificationStatsSources", nil, nil)
     local srcOf = {}
     for _, dbRow in ipairs(dbRows) do
         local source, transmog = uid(dbRow[1]), uid(dbRow[2])
