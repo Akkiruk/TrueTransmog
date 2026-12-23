@@ -658,6 +658,8 @@ local function outfitOp(data, userId, charGuid)
         Outfits.keep(charGuid, data.on == true)
     elseif data.op == "keepWeapons" then
         Outfits.keepWeapons(charGuid, data.on == true)
+        -- no look changed, and reply would forget the kept look of any slot that's empty right now
+        return Net.Wardrobe:SendToClient(readState(charGuid, userId), userId)
     elseif data.op == "wear" then
         err = Outfits.wear(charGuid, data.name, data.colors == true)
         mustWait = not err
