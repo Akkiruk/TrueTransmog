@@ -26,6 +26,7 @@ local wardrobe = {
     type = nil,      -- armour or weapon type filter, nil for any
     from = nil,      -- armour slot whose looks are listed, nil for the slot itself
     src = nil,       -- where the look is from: GAME, MODS or a mod's name, nil for any
+    dyeSrc = nil,    -- same for dyes
     favOnly = false,
     tryOn = false,
     dyeTry = false,
@@ -709,12 +710,23 @@ local function toggleFav(lookId)
     Ext.IO.SaveFile(FAV, Ext.Json.Stringify(favList))
 end
 
+local function fromSrc(picked, source)
+    if picked == MODS then return source ~= GAME end
+    return not picked or source == picked
+end
+
+local dyeSrcs = {}
+local function dyeSrcOf(templateId)
+    if not dyeSrcs[templateId] then
+        local template = Ext.Template.GetTemplate(templateId)
+        dyeSrcs[templateId] = template and srcOf(template) or N("Other")
+    end
+    return dyeSrcs[templateId]
+end
+
 -- everything but the search and the type
 local function passesFilter(lookId)
-    if wardrobe.src then
-        local source = metaOf(lookId).src
-        if wardrobe.src == MODS and source == GAME or wardrobe.src ~= MODS and source ~= wardrobe.src then return false end
-    end
+    if not fromSrc(wardrobe.src, metaOf(lookId).src) then return false end
     if wardrobe.favOnly and not isFav(lookId) then return false end
     if wardrobe.fits and BODY_KINDS[currentKind()] and not fitsBody(lookId) then return false end
     return fitsHands(lookId)
@@ -724,6 +736,34 @@ end
 local function again()
     fillList()
     Ext.Timer.WaitFor(1, refresh)
+end
+
+-- listed: every source this list has something from, as keys
+local function addSrcCombo(panel, listed, picked, onPick)
+    local sources = {}
+    for source in pairs(listed) do
+        if source ~= GAME then sources[#sources + 1] = source end
+    end
+    -- a mod picked on another slot stays picked, this slot just has nothing from it
+    if picked and picked ~= MODS and picked ~= GAME and not listed[picked] then sources[#sources + 1] = picked end
+    if #sources == 0 and not picked then return end
+    table.sort(sources, function(first, second) return first:lower() < second:lower() end)
+    table.insert(sources, 1, MODS)
+    table.insert(sources, 1, GAME)
+    table.insert(sources, 1, ANY_SRC)
+    local combo = panel:AddCombo("##src")
+    local labels = {}
+    for i, source in ipairs(sources) do labels[i] = L(source) end
+    combo.Options = labels
+    combo.SelectedIndex = 0
+    combo.ItemWidth = 260
+    for i, source in ipairs(sources) do if source == picked then combo.SelectedIndex = i - 1 end end
+    combo.OnChange = function(widget)
+        local source = sources[widget.SelectedIndex + 1]
+        onPick(source ~= ANY_SRC and source or nil)
+        again()
+    end
+    return combo
 end
 
 local function fillOpts()
@@ -744,7 +784,12 @@ local function fillOpts()
         wardrobe.tryOn = widget.Checked
         if not wardrobe.tryOn then stopTrying() end
     end
-    if wardrobe.mode ~= "looks" then return end
+    if wardrobe.mode == "dyes" then
+        local listed = {}
+        for _, preset in ipairs(wardrobe.dyes or {}) do listed[dyeSrcOf(preset.tpl)] = true end
+        addSrcCombo(panel, listed, wardrobe.dyeSrc, function(source) wardrobe.dyeSrc = source end)
+        return
+    end
     if BODY_KINDS[currentKind()] and wardrobe.outfit.body then
         local fitsBox = panel:AddCheckbox(L("Only looks made for %s", wardrobe.outfit.name or L("this body")), wardrobe.fits)
         fitsBox.SameLine = true
@@ -777,35 +822,13 @@ local function fillOpts()
             fillList()
         end
     end
-    local sources, listed = {}, {}
+    local listed = {}
     for _, lookId in ipairs((wardrobe.looks or {})[listKind()] or {}) do
         local source = fitsHands(lookId) and metaOf(lookId).src
-        if source and not listed[source] then
-            listed[source] = true
-            if source ~= GAME then sources[#sources + 1] = source end
-        end
+        if source then listed[source] = true end
     end
-    -- a mod picked on another slot stays picked, this slot just has nothing from it
-    if wardrobe.src and wardrobe.src ~= MODS and wardrobe.src ~= GAME and not listed[wardrobe.src] then sources[#sources + 1] = wardrobe.src end
-    if #sources > 0 or wardrobe.src then
-        table.sort(sources, function(first, second) return first:lower() < second:lower() end)
-        table.insert(sources, 1, MODS)
-        table.insert(sources, 1, GAME)
-        table.insert(sources, 1, ANY_SRC)
-        local combo = panel:AddCombo("##src")
-        local labels = {}
-        for i, source in ipairs(sources) do labels[i] = L(source) end
-        combo.Options = labels
-        combo.SelectedIndex = 0
-        combo.ItemWidth = 260
-        combo.SameLine = #types > 2
-        for i, source in ipairs(sources) do if source == wardrobe.src then combo.SelectedIndex = i - 1 end end
-        combo.OnChange = function(widget)
-            local source = sources[widget.SelectedIndex + 1]
-            wardrobe.src = source ~= ANY_SRC and source or nil
-            again()
-        end
-    end
+    local srcCombo = addSrcCombo(panel, listed, wardrobe.src, function(source) wardrobe.src = source end)
+    if srcCombo then srcCombo.SameLine = #types > 2 end
 
     -- advanced, off unless ticked: wear another armour slot's look here
     if not BODY_KINDS[currentKind()] then return end
@@ -910,6 +933,8 @@ local function filter()
             if wardrobe.type and metaOf(entry.look).type ~= wardrobe.type then visible = false end
             if visible and not passesFilter(entry.look) then visible = false end
         end
+        -- your own colours aren't from any mod, they only show with nothing picked
+        if entry.dye and wardrobe.dyeSrc and not (entry.tpl and fromSrc(wardrobe.dyeSrc, dyeSrcOf(entry.tpl))) then visible = false end
         if entry.on == "body" and wardrobe.slot ~= "me" or entry.on == "weapon" and not HANDS[wardrobe.slot] then
             visible = isWearing(entry)
         end
@@ -969,7 +994,7 @@ local function buildRows(panel)
         local presets = {}
         for _, preset in ipairs(wardrobe.dyes or {}) do presets[#presets + 1] = preset end
         table.sort(presets, function(first, second) return nameOf(first.tpl) < nameOf(second.tpl) end)
-        for _, preset in ipairs(presets) do addRow(panel, iconOf(preset.tpl), nameOf(preset.tpl), "dye" .. preset.color, { dye = preset.color }) end
+        for _, preset in ipairs(presets) do addRow(panel, iconOf(preset.tpl), nameOf(preset.tpl), "dye" .. preset.color, { dye = preset.color, tpl = preset.tpl }) end
         ui.empty = panel:AddText("")
         return
     end
