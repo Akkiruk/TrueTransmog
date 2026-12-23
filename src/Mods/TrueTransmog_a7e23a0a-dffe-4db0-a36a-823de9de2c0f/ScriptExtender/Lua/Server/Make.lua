@@ -578,7 +578,7 @@ local function finish(itemGuid, job)
     if job.preview or job.cosmetic then
         itemEntity.Vars.TrueTransmog = { orig = job.look, look = job.look, preview = job.preview, cosmetic = job.cosmetic, clean = true }
         -- a try-on gets the real item's tags, a looks-only piece none at all
-        local realEntity = job.preview and Ext.Entity.Get(job.preview)
+        local realEntity = uid(job.preview) and Ext.Entity.Get(job.preview)
         local realVars = realEntity and realEntity.Vars.TrueTransmog
         pcall(Make.fixTags, itemGuid, realEntity and (realVars and realVars.orig or Make.tpl(job.preview)) or "")
     -- a restored item is back on its own template and only needs remembering for a story name
@@ -682,6 +682,8 @@ Ext.Osiris.RegisterListener("TemplateAddedTo", 4, "after", function(templateId, 
     local ok, err = pcall(finish, uid(object), job)
     if not ok then
         Ext.Utils.PrintWarning("[TrueTransmog] " .. tostring(err))
+        -- half made, the old piece is still on
+        if Ext.Entity.Get(itemGuid) then Make.delete(itemGuid) end
         if job.fail then job.fail(tostring(err)) end
     end
     nextJob()
