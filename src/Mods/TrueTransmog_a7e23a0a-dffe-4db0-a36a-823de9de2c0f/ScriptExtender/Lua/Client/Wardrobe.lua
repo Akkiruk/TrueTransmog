@@ -220,6 +220,15 @@ local function clearChildren(panel)
     for _, child in ipairs(panel.Children or {}) do child:Destroy() end
 end
 
+-- SE frees an icon's texture a few frames late, and one that's back by then still counts twice.
+-- On Vulkan it loads no more after 2000 of those, every icon is empty until the game restarts.
+-- So whatever has icons gets built again first, and what was there before goes after
+local function childrenOf(panel)
+    local children = {}
+    for i, child in ipairs(panel.Children or {}) do children[i] = child end
+    return children
+end
+
 local fillList, refresh
 
 local function send(channel, data)
@@ -828,9 +837,9 @@ local function fillOpts()
     addText(panel, L(BORROW_WARNING), WARN)
 end
 
--- One list row: icon, then the name next to it. Each row gets its own group so a row always
--- starts on a new line, even when an icon comes out empty (they do on some clients and
--- then everything ran together on one line).
+-- One list row: icon, then the name next to it. An icon that didn't load isn't drawn at all, and
+-- then the name went next to the row above, further right each time until it was out of the
+-- window. The empty dummy gives it something in its own row to go next to.
 local function addEntry(panel, icon, caption, onDelete)
     local line = panel:AddGroup("##" .. caption)
     if onDelete then
@@ -839,7 +848,8 @@ local function addEntry(panel, icon, caption, onDelete)
         closeBtn.OnClick = onDelete
     end
     if wardrobe.icons and icon then
-        local ok = pcall(function() line:AddImage(icon, { 40, 40 }) end)
+        line:AddDummy(0, 0)
+        local ok = pcall(function() line:AddImage(icon, { 40, 40 }).SameLine = true end)
         if not ok then wardrobe.icons = false end
     end
     local tableRow = line:AddSelectable(caption)
@@ -1384,8 +1394,9 @@ function fillList()
         or wardrobe.mode == "fx" and "fx"
         or ("looks|" .. listKind() .. "|" .. tostring(wardrobe.listSig))
     if wardrobe.built ~= cacheKey then
-        clearChildren(panel)
+        local oldRows = childrenOf(panel)
         buildRows(panel)
+        for _, child in ipairs(oldRows) do child:Destroy() end
         wardrobe.built = cacheKey
     end
     filter()
@@ -1394,9 +1405,10 @@ end
 
 -- the parts below the tabs. Only a new tab rebuilds them, everything else just refills.
 local function layout()
-    clearChildren(ui.body)
+    local oldParts = childrenOf(ui.body)
     ui.rows, ui.empty, wardrobe.built = {}, nil, nil
     if wardrobe.mode == "outfits" then
+        clearChildren(ui.body)
         ui.list = ui.body:AddChildWindow("outfits")
         return refresh()
     end
@@ -1428,6 +1440,7 @@ local function layout()
     ui.count:SetColor("Text", DIM)
     ui.list = main:AddChildWindow("list")
     refresh()
+    for _, child in ipairs(oldParts) do child:Destroy() end
 end
 
 function refresh()
