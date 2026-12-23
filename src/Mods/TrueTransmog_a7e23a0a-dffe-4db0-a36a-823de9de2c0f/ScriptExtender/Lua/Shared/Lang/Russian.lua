@@ -146,6 +146,8 @@ Lang.add("Russian", {
     ["Can't: that file isn't an outfit"] = "Нельзя: этот файл не наряд",
     ["Keep my look"] = "Сохранять облик",
     ["Keep my look when I put on new gear"] = "Сохранять облик, когда надеваю новые вещи",
+    ["Not on weapons"] = "Кроме оружия",
+    ["New weapons, shields and instruments keep their own look. What you're holding now gets its own back when you take it off."] = "Новое оружие, щиты и инструменты сохраняют свой вид. То, что сейчас в руках, вернёт свой, когда его снимут.",
     ["New gear gets the look, dye and effect you have on now, as soon as you equip it."] = "Новая вещь сразу получает облик, краситель и эффект, которые сейчас на тебе.",
     ["Portrait"] = "Портрет",
     ["My portrait shows what I look like"] = "Портрет показывает, как я выгляжу",

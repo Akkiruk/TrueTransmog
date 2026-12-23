@@ -141,6 +141,8 @@ Lang.add("Turkish", {
     ["Can't: that file isn't an outfit"] = "Olmadı: o dosya bir kıyafet değil",
     ["Keep my look"] = "Görünümümü koru",
     ["Keep my look when I put on new gear"] = "Yeni eşya giyince görünümümü koru",
+    ["Not on weapons"] = "Silahlarda değil",
+    ["New weapons, shields and instruments keep their own look. What you're holding now gets its own back when you take it off."] = "Yeni silahlar, kalkanlar ve enstrümanlar kendi görünümünü korur. Şu an elinde olan, çıkarınca kendi görünümüne döner.",
     ["New gear gets the look, dye and effect you have on now, as soon as you equip it."] = "Yeni eşya, kuşandığın anda şu anki görünüm, boya ve efekti alır.",
     ["Portrait"] = "Portre",
     ["My portrait shows what I look like"] = "Portrem nasıl göründüğümü göstersin",

@@ -146,6 +146,8 @@ Lang.add("Korean", {
     ["Can't: that file isn't an outfit"] = "불가: 그 파일은 의상이 아닙니다",
     ["Keep my look"] = "외형 유지",
     ["Keep my look when I put on new gear"] = "새 장비를 착용해도 외형 유지",
+    ["Not on weapons"] = "무기는 제외",
+    ["New weapons, shields and instruments keep their own look. What you're holding now gets its own back when you take it off."] = "새 무기, 방패, 악기는 원래 외형을 유지합니다. 지금 들고 있는 것은 벗으면 원래 외형으로 돌아갑니다.",
     ["New gear gets the look, dye and effect you have on now, as soon as you equip it."] = "새 장비를 착용하는 즉시 지금의 외형, 염료, 효과가 적용됩니다.",
     ["Portrait"] = "초상화",
     ["My portrait shows what I look like"] = "초상화에 현재 외형 반영",

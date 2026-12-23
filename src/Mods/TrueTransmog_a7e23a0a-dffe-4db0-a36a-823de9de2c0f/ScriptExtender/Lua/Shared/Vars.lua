@@ -3,7 +3,8 @@ local serverOnly = { Server = true, Client = false, Persistent = true }
 
 -- on a made item: { orig = template it started as, look = look template, name = loca handle, text = story name }
 Ext.Vars.RegisterUserVariable("TrueTransmog", serverOnly)
--- on a character: { list = { { name, slots } }, keep = true or nil, cur = slots it keeps }
+-- on a character: { list = { { name, slots } }, keep = true or nil, cur = slots it keeps,
+-- noWeapons = keep leaves weapons alone, oldWeapons = { [item] = kept look it still has from before that } }
 Ext.Vars.RegisterUserVariable("TrueTransmog_Outfits", serverOnly)
 -- on an item while a dye is only tried on: { color = what it had, or false }
 Ext.Vars.RegisterUserVariable("TrueTransmog_Dye", serverOnly)
@@ -58,6 +59,10 @@ HIDE = "173aad0e-0db4-4f2f-8f24-49e6898b8f90"
 -- Equip picks the hand itself: a one-handed weapon goes to whichever hand is free, so the
 -- old one has to come off first or the new one lands in the other hand
 HANDS = { ["Melee Main Weapon"] = true, ["Melee Offhand Weapon"] = true, ["Ranged Main Weapon"] = true, ["Ranged Offhand Weapon"] = true }
+-- everything in the wardrobe's Weapons group
+function weaponSlot(slotName)
+    return HANDS[slotName] or slotName == "MusicalInstrument"
+end
 -- off hand slots and the main hand that goes with them
 OFF = { ["Melee Main Weapon"] = "Melee Offhand Weapon", ["Ranged Main Weapon"] = "Ranged Offhand Weapon" }
 MAIN = { ["Melee Offhand Weapon"] = "Melee Main Weapon", ["Ranged Offhand Weapon"] = "Ranged Main Weapon" }

@@ -146,6 +146,8 @@ Lang.add("Japanese", {
     ["Can't: that file isn't an outfit"] = "できません: そのファイルは衣装ではありません",
     ["Keep my look"] = "見た目を維持",
     ["Keep my look when I put on new gear"] = "新しい装備を着ても見た目を維持",
+    ["Not on weapons"] = "武器は除く",
+    ["New weapons, shields and instruments keep their own look. What you're holding now gets its own back when you take it off."] = "新しい武器、盾、楽器はそのままの見た目になります。今持っているものは、外すと元の見た目に戻ります。",
     ["New gear gets the look, dye and effect you have on now, as soon as you equip it."] = "新しく装備したものに、今の見た目・染料・エフェクトがすぐ適用されます。",
     ["Portrait"] = "肖像画",
     ["My portrait shows what I look like"] = "肖像画に今の見た目を反映",

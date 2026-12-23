@@ -106,7 +106,7 @@ function Outfits.view(charGuid)
     local outfits = readOutfits(charGuid)
     local outfitList = {}
     for _, outfit in ipairs(outfits.list or {}) do outfitList[#outfitList + 1] = { name = outfit.name, n = countSlots(outfit.slots) } end
-    return { keep = outfits.keep == true, list = outfitList }
+    return { keep = outfits.keep == true, noWeapons = outfits.noWeapons == true, list = outfitList }
 end
 
 function Outfits.partyView()
@@ -115,11 +115,19 @@ function Outfits.partyView()
     return outfitList
 end
 
+local function dropWeapons(outfits)
+    if not outfits.noWeapons then return end
+    for slotName in pairs(outfits.cur or {}) do
+        if weaponSlot(slotName) then outfits.cur[slotName] = nil end
+    end
+end
+
 -- after a change from the wardrobe or the spell, so keep follows what you picked
 function Outfits.remember(charGuid)
     local outfits = readOutfits(charGuid)
     if not outfits.keep then return end
     outfits.cur = snapshot(charGuid, outfits.cur)
+    dropWeapons(outfits)
     writeOutfits(charGuid, outfits)
 end
 
@@ -127,6 +135,8 @@ function Outfits.keep(charGuid, on)
     local outfits = readOutfits(charGuid)
     outfits.keep = on or nil
     outfits.cur = on and snapshot(charGuid) or nil
+    outfits.oldWeapons = nil
+    dropWeapons(outfits)
     writeOutfits(charGuid, outfits)
 end
 
@@ -233,6 +243,7 @@ local function wearSlots(charGuid, slots, charFx)
     if outfits.keep then
         outfits.cur = outfits.cur or {}
         for slotName, wanted in pairs(slots) do outfits.cur[slotName] = wanted end
+        dropWeapons(outfits)
         writeOutfits(charGuid, outfits)
     end
     fitAll(charGuid, slots, charFx)
@@ -330,7 +341,7 @@ Ext.Osiris.RegisterListener("Equipped", 2, "after", function(itemGuid, charGuid)
         local outfits = readOutfits(charGuid)
         local slotName = Make.wornSlot(charGuid, itemGuid)
         if not slotName then return end
-        if not outfits.keep then
+        if not outfits.keep or outfits.noWeapons and weaponSlot(slotName) then
             if outfits.locks and outfits.locks[slotName] then lockOn(itemGuid, outfits.locks[slotName]) end
             return
         end
@@ -365,11 +376,38 @@ local function keptOn(charGuid, itemGuid)
     if not itemVars or itemVars.preview or itemVars.cosmetic or itemVars.look == itemVars.orig or itemEntity.Vars.TrueTransmog_Put or Preview.away[itemGuid] then return end
     local outfits = readOutfits(charGuid)
     if not outfits.keep or not outfits.cur then return end
+    local old = outfits.oldWeapons and outfits.oldWeapons[itemGuid]
+    if old and old.look == itemVars.look then return itemVars, old end
     local itemSlot = Make.slot(itemGuid)
     for _, slotName in ipairs({ itemSlot, offhand[itemSlot or ""] }) do
         local wanted = outfits.cur[slotName]
         if wanted and not wanted.cosmetic and wanted.look == itemVars.look then return itemVars, wanted end
     end
+end
+
+-- Weapons with the kept look hang on to it until they come off, like always. There's no telling if
+-- it came from keep or got picked for that very weapon, so they don't change on the spot.
+function Outfits.keepWeapons(charGuid, on)
+    local outfits = readOutfits(charGuid)
+    if on then
+        outfits.noWeapons, outfits.oldWeapons = nil, nil
+        if outfits.keep then outfits.cur = snapshot(charGuid, outfits.cur) end
+        return writeOutfits(charGuid, outfits)
+    end
+    local old = {}
+    local function check(itemGuid)
+        local itemVars, wanted = keptOn(charGuid, itemGuid)
+        if itemVars then old[itemGuid] = wanted end
+    end
+    for _, slotName in ipairs(SLOTS) do
+        local itemGuid = weaponSlot(slotName) and uid(Osi.GetEquippedItem(charGuid, slotName))
+        if itemGuid then check(itemGuid) end
+    end
+    -- put away for a torch
+    for itemGuid in pairs(putAway[charGuid] or {}) do check(itemGuid) end
+    outfits.noWeapons, outfits.oldWeapons = true, old
+    dropWeapons(outfits)
+    writeOutfits(charGuid, outfits)
 end
 
 function Outfits.giveBack(charGuid, itemGuid)

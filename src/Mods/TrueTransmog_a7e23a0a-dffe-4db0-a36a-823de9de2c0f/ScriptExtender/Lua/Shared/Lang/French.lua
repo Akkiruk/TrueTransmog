@@ -142,6 +142,8 @@ Lang.add("French", {
     ["Can't: that file isn't an outfit"] = "Impossible : ce fichier n'est pas une tenue",
     ["Keep my look"] = "Garder mon look",
     ["Keep my look when I put on new gear"] = "Garder mon look quand je mets un nouvel équipement",
+    ["Not on weapons"] = "Pas sur les armes",
+    ["New weapons, shields and instruments keep their own look. What you're holding now gets its own back when you take it off."] = "Les nouvelles armes, boucliers et instruments gardent leur propre look. Ce que tu tiens maintenant retrouve le sien quand tu l'enlèves.",
     ["New gear gets the look, dye and effect you have on now, as soon as you equip it."] = "Le nouvel équipement prend l'apparence, la teinture et l'effet que tu as maintenant, dès que tu l'équipes.",
     ["My portrait shows what I look like"] = "Mon portrait montre mon apparence",
     ["Turned itself off because the game crashed while drawing one."] = "S'est désactivé tout seul parce que le jeu a planté en en dessinant un.",

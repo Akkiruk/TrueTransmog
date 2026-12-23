@@ -146,6 +146,8 @@ Lang.add("Chinese", {
     ["Can't: that file isn't an outfit"] = "无法操作：那个文件不是服装",
     ["Keep my look"] = "保持我的外观",
     ["Keep my look when I put on new gear"] = "穿上新装备时保持我的外观",
+    ["Not on weapons"] = "武器除外",
+    ["New weapons, shields and instruments keep their own look. What you're holding now gets its own back when you take it off."] = "新的武器、盾牌和乐器保留自己的外观。你现在拿着的卸下后会恢复自己的外观。",
     ["New gear gets the look, dye and effect you have on now, as soon as you equip it."] = "新装备一穿上，就会套用你现在的外观、染料和效果。",
     ["Portrait"] = "头像",
     ["My portrait shows what I look like"] = "头像显示我现在的样子",

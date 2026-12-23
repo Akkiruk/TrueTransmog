@@ -142,6 +142,8 @@ Lang.add("German", {
     ["Can't: that file isn't an outfit"] = "Geht nicht: die Datei ist kein Outfit",
     ["Keep my look"] = "Aussehen behalten",
     ["Keep my look when I put on new gear"] = "Aussehen behalten, wenn ich neue Ausrüstung anlege",
+    ["Not on weapons"] = "Nicht bei Waffen",
+    ["New weapons, shields and instruments keep their own look. What you're holding now gets its own back when you take it off."] = "Neue Waffen, Schilde und Instrumente behalten ihr eigenes Aussehen. Was du gerade trägst, bekommt seins zurück, wenn du es ablegst.",
     ["New gear gets the look, dye and effect you have on now, as soon as you equip it."] = "Neue Ausrüstung bekommt sofort beim Anlegen das Aussehen, Färbemittel und den Effekt, die du gerade trägst.",
     ["Portrait"] = "Porträt",
     ["My portrait shows what I look like"] = "Mein Porträt zeigt, wie ich aussehe",

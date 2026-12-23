@@ -656,6 +656,8 @@ local function outfitOp(data, userId, charGuid)
         Outfits.delete(charGuid, data.name)
     elseif data.op == "keep" then
         Outfits.keep(charGuid, data.on == true)
+    elseif data.op == "keepWeapons" then
+        Outfits.keepWeapons(charGuid, data.on == true)
     elseif data.op == "wear" then
         err = Outfits.wear(charGuid, data.name, data.colors == true)
         mustWait = not err

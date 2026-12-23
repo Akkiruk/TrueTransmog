@@ -620,7 +620,7 @@ local function fillHead()
         if otherSlot then
             addText(panel, L("That look is made for the %s slot, so that's where it shows.", L(SLOT_NAMES[otherSlot])), WARN)
         end
-        if selected.look == HIDE and wardrobe.outfits and wardrobe.outfits.keep then
+        if selected.look == HIDE and wardrobe.outfits and wardrobe.outfits.keep and not (wardrobe.outfits.noWeapons and weaponSlot(wardrobe.slot)) then
             addText(panel, L("Keep my look is on, so anything you put on here gets hidden too."), DIM)
         end
     end
@@ -1278,6 +1278,11 @@ local function fillOutfits(panel)
     local keepBox = panel:AddCheckbox(L("Keep my look when I put on new gear"), outfits.keep == true)
     keepBox.OnChange = function(widget) send("Outfits", { char = wardrobe.char, op = "keep", on = widget.Checked }) end
     addText(panel, L("New gear gets the look, dye and effect you have on now, as soon as you equip it."), DIM)
+    if outfits.keep then
+        local weaponBox = panel:AddCheckbox(L("Not on weapons"), outfits.noWeapons == true)
+        weaponBox.OnChange = function(widget) send("Outfits", { char = wardrobe.char, op = "keepWeapons", on = not widget.Checked }) end
+        addText(panel, L("New weapons, shields and instruments keep their own look. What you're holding now gets its own back when you take it off."), DIM)
+    end
 
     panel:AddSeparatorText(L("Portrait"))
     local portraitBox = panel:AddCheckbox(L("My portrait shows what I look like"), Portraits.on())
