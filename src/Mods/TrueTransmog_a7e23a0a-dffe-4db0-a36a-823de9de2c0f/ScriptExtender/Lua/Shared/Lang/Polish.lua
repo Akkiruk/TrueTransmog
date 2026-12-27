@@ -347,6 +347,7 @@ Lang.add("Polish", {
     ["%s is on it right now, change the look once it wears off"] = "%s jest teraz na nim, zmień wygląd, gdy minie",
     ["that's a spell's weapon, it's see-through without the spell"] = "to broń z zaklęcia, bez zaklęcia jest przezroczysta",
     ["%s looks"] = "Wyglądy: %s",
+    ["All slots"] = "Wszystkie miejsca",
     ["Other slots' looks (advanced)"] = "Wyglądy z innych miejsc (zaawansowane)",
     ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Może źle wyglądać. Wygląd z innego miejsca zostaje tam, gdzie powinien, więc kapelusz na butach jest na głowie. Przedmiot z tego miejsca nie będzie widoczny, może przenikać przez to, co tam nosisz, a Ukryj hełm ukrywa tylko miejsce na hełm.",
     ["That look is made for the %s slot, so that's where it shows."] = "Ten wygląd jest zrobiony na miejsce %s, więc tam się pokazuje.",

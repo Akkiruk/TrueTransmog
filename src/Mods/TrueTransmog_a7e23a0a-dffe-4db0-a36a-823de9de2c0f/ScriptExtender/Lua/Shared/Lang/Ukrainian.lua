@@ -354,6 +354,7 @@ Lang.add("Ukrainian", {
     ["%s is on it right now, change the look once it wears off"] = "на ньому зараз %s, змініть вигляд, коли ефект мине",
     ["that's a spell's weapon, it's see-through without the spell"] = "це зброя закляття, без закляття вона прозора",
     ["%s looks"] = "Вигляди: %s",
+    ["All slots"] = "Усі слоти",
     ["Other slots' looks (advanced)"] = "Вигляди інших слотів (розширене)",
     ["Can look bad. A look from another slot stays where it was made to go, so a hat look on your boots sits on your head. This slot's own piece won't show, it can clip with what you wear there, and Hide Helmet only hides the helmet slot."] = "Може виглядати погано. Вигляд з іншого слота лишається там, де задуманий, тож капелюх на чоботях буде на голові. Річ цього слота не видно, вигляд може проходити крізь те, що там одягнено, а «Сховати шолом» ховає лише слот шолома.",
     ["That look is made for the %s slot, so that's where it shows."] = "Цей вигляд зроблено для слота «%s», тому він там і видний.",

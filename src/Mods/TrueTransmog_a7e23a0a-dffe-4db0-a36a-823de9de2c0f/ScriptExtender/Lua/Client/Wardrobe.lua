@@ -271,6 +271,16 @@ local function listKind()
     return BODY_KINDS[kind] and wardrobe.from or kind
 end
 
+local function listedLooks()
+    local looks, kind = wardrobe.looks or {}, listKind()
+    if kind ~= "all" then return looks[kind] or {} end
+    local everything = {}
+    for _, bodyKind in ipairs(BODY_ORDER) do
+        for _, lookId in ipairs(looks[bodyKind] or {}) do everything[#everything + 1] = lookId end
+    end
+    return everything
+end
+
 -- the other armour slot a worn look was made for, nil when it's this slot's own
 local function madeFor(lookId)
     local own = currentKind()
@@ -798,8 +808,9 @@ local function fillOpts()
             again()
         end
     end
+    local looks = listedLooks()
     local types, seenTypes = { N("Any type") }, {}
-    for _, lookId in ipairs((wardrobe.looks or {})[listKind()] or {}) do
+    for _, lookId in ipairs(looks) do
         local typeName = passesFilter(lookId) and metaOf(lookId).type
         if typeName and not seenTypes[typeName] then
             seenTypes[typeName] = true
@@ -823,7 +834,7 @@ local function fillOpts()
         end
     end
     local listed = {}
-    for _, lookId in ipairs((wardrobe.looks or {})[listKind()] or {}) do
+    for _, lookId in ipairs(looks) do
         local source = fitsHands(lookId) and metaOf(lookId).src
         if source then listed[source] = true end
     end
@@ -843,16 +854,17 @@ local function fillOpts()
     end
     if not wardrobe.borrow then return end
     local fromCombo = panel:AddCombo("##from")
-    local labels = {}
+    local labels = { L("All slots") }
+    fromCombo.SelectedIndex = 0
     for i, kind in ipairs(BODY_ORDER) do
-        labels[i] = L("%s looks", L(SLOT_NAMES[kind]))
-        if kind == listKind() then fromCombo.SelectedIndex = i - 1 end
+        labels[i + 1] = L("%s looks", L(SLOT_NAMES[kind]))
+        if kind == listKind() then fromCombo.SelectedIndex = i end
     end
     fromCombo.Options = labels
     fromCombo.ItemWidth = 200
     fromCombo.SameLine = true
     fromCombo.OnChange = function(widget)
-        local kind = BODY_ORDER[widget.SelectedIndex + 1]
+        local kind = BODY_ORDER[widget.SelectedIndex] or "all"
         wardrobe.from = kind ~= currentKind() and kind or nil
         wardrobe.type = nil
         again()
@@ -1000,7 +1012,7 @@ local function buildRows(panel)
     end
     addRow(panel, nil, L("Hidden (shows nothing)"), "lookhide", { look = HIDE, always = true })
     local looks = {}
-    for _, lookId in ipairs((wardrobe.looks or {})[listKind()] or {}) do looks[#looks + 1] = lookId end
+    for _, lookId in ipairs(listedLooks()) do looks[#looks + 1] = lookId end
     table.sort(looks, function(first, second) return nameOf(first) < nameOf(second) end)
     local nameCount = {}
     for _, lookId in ipairs(looks) do
