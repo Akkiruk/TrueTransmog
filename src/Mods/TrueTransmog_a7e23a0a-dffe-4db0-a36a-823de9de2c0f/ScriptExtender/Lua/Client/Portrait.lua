@@ -445,7 +445,10 @@ Ext.Entity.OnCreateDeferred("ClientCharacterIconResult", function(entity)
     local byte1, byte2, byte3, byte4 = icon:byte(5, 8)
     if icon:sub(1, 4) == "RIFF" and byte4 then
         local size = byte1 + byte2 * 256 + byte3 * 65536 + byte4 * 16777216 + 8
+        -- all black is a few hundred bytes, a real portrait 7000 or more
+        local black = size < 2000
         Ext.Timer.WaitFor(30, function()
+            if black then return Net.Portrait:SendToServer({ op = "black", char = task.char, sig = task.sig }) end
             Net.Portrait:SendToServer({ op = "icon", char = task.char, sig = task.sig, icon = encode(icon:sub(1, size)) })
         end)
     end

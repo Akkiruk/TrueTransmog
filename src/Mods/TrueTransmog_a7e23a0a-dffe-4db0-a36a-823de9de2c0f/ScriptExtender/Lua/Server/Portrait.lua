@@ -157,6 +157,12 @@ Net.Portrait:SetHandler(function(data, peerId)
         return Portrait.touch(charGuid, 5000 * attempt.n)
     end
     Portrait.tries[charGuid] = nil
+    if data.op == "black" then
+        -- some dyes and materials do that to the renderer, a second try comes out the same
+        if Portrait.shown[charGuid] then showIcon(charGuid, nil) end
+        Portrait.shown[charGuid] = nil
+        return
+    end
     local image = type(data.icon) == "string" and #data.icon < 100000 and decode(data.icon)
     if not image or image:sub(1, 4) ~= "RIFF" or image:sub(9, 12) ~= "WEBP" then return end
     Portrait.shown[charGuid] = true
