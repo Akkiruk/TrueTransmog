@@ -168,7 +168,10 @@ local function dressStandIn(slotName, templateId, colors)
     if colors then
         local overrides = {}
         for paramName, value in pairs(colors) do
-            overrides[#overrides + 1] = { Parameter = paramName, Value = value, Enabled = true, Custom = true, Color = true }
+            -- pure black dyes turned the whole picture black for someone
+            local color = {}
+            for i = 1, 3 do color[i] = math.max(value[i], 0.003) end
+            overrides[#overrides + 1] = { Parameter = paramName, Value = color, Enabled = true, Custom = true, Color = true }
         end
         Ext.Types.Unserialize(visualSet.MaterialOverrides.Vector3Parameters, overrides)
         -- the look's own colours would win over the dye
