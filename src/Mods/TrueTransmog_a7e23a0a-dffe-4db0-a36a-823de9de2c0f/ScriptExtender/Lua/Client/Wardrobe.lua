@@ -70,6 +70,24 @@ local function parentOf(bodyType)
     return parents[bodyType]
 end
 
+-- every race's underwear is just called Underwear
+local UNDERWEAR = { Elves = "Elf", HalfOrcs = "HalfOrc", Dwarves = "Dwarf", Humans = "Human", Halflings = "Halfling", Gnomes = "Gnome",
+    Tieflings = "Tiefling", Githyanki = "Githyanki", Dragonborn = "Dragonborn" }
+local raceNames
+
+local function raceOf(templateName)
+    local wanted = UNDERWEAR[templateName:match("^Underwear_(%a+)") or ""]
+    if not wanted then return end
+    if not raceNames then
+        raceNames = {}
+        for _, raceId in ipairs(Ext.StaticData.GetAll("Race")) do
+            local race = Ext.StaticData.Get(raceId, "Race")
+            raceNames[tostring(race.Name)] = race.DisplayName:Get()
+        end
+    end
+    return raceNames[wanted]
+end
+
 local function nameOf(templateId)
     local cached = names[templateId]
     if cached then return cached end
@@ -77,6 +95,8 @@ local function nameOf(templateId)
     local handle = template and template.DisplayName and template.DisplayName.Handle and template.DisplayName.Handle.Handle
     cached = handle and Ext.Loca.GetTranslatedString(handle) or ""
     if cached == "" then cached = template and tostring(template.Name):gsub("_", " ") or templateId end
+    local race = template and raceOf(tostring(template.Name))
+    if race then cached = cached .. " (" .. race .. ")" end
     names[templateId] = cached
     return cached
 end
@@ -1301,6 +1321,11 @@ local function fillOutfits(panel)
     portraitBox.OnChange = function(widget)
         Portraits.set(widget.Checked)
         refresh()
+    end
+    if Portraits.on() then
+        local hatBox = panel:AddCheckbox(L("With my headgear on"), Portraits.hats())
+        hatBox.OnChange = function(widget) Portraits.setHats(widget.Checked) end
+        addText(panel, L("Untick this if a hat or mask makes you look bald in your portrait."), DIM)
     end
     addText(panel, Portraits.crashed() and L("Turned itself off because the game crashed while drawing one.") or L("Never saved, so your real portrait is always still there."), DIM)
 

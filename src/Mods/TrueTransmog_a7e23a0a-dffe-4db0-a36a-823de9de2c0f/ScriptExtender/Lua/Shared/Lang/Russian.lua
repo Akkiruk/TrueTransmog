@@ -360,4 +360,6 @@ Lang.add("Russian", {
     ["That look is made for the %s slot, so that's where it shows."] = "Этот облик сделан для слота «%s», поэтому он там и виден.",
     ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "Здесь только то, что твой отряд уже подобрал. Это можно изменить на странице True Transmog в MCM.",
     ["Nothing found for this slot yet."] = "Для этого слота пока ничего не найдено.",
+    ["With my headgear on"] = "Вместе с головным убором",
+    ["Untick this if a hat or mask makes you look bald in your portrait."] = "Снимите галочку, если из-за шляпы или маски на портрете не видно волос.",
 })

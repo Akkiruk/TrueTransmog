@@ -360,4 +360,6 @@ Lang.add("Japanese", {
     ["That look is made for the %s slot, so that's where it shows."] = "この見た目は%sスロット用なので、そこに表示されます。",
     ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "ここにはパーティーが拾ったものだけが表示されます。True Transmog の MCM ページで変更できます。",
     ["Nothing found for this slot yet."] = "このスロットはまだ何も見つかっていません。",
+    ["With my headgear on"] = "頭装備も表示する",
+    ["Untick this if a hat or mask makes you look bald in your portrait."] = "帽子やマスクのせいで肖像画の髪が消えてしまう場合は、チェックを外してください。",
 })

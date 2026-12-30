@@ -351,4 +351,6 @@ Lang.add("German", {
     ["That look is made for the %s slot, so that's where it shows."] = "Dieses Aussehen ist für den Platz %s gemacht, also zeigt es sich dort.",
     ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "Hier steht nur, was deine Gruppe aufgehoben hat. Das kannst du auf der MCM-Seite von True Transmog ändern.",
     ["Nothing found for this slot yet."] = "Für diesen Platz noch nichts gefunden.",
+    ["With my headgear on"] = "Mit meiner Kopfbedeckung",
+    ["Untick this if a hat or mask makes you look bald in your portrait."] = "Häkchen weg, wenn dich ein Hut oder eine Maske auf dem Porträt kahl aussehen lässt.",
 })

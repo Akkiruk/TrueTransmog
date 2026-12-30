@@ -19,7 +19,7 @@ if opts.crashed and not opts.crashes then
     Ext.IO.SaveFile(FILE, Ext.Json.Stringify(opts))
 elseif opts.busy then
     local crashes = (opts.crashes or 0) + 1
-    opts = crashes >= 2 and { off = true, crashed = true, crashes = crashes } or { crashes = crashes }
+    opts = crashes >= 2 and { off = true, crashed = true, crashes = crashes, noHats = opts.noHats } or { crashes = crashes, noHats = opts.noHats }
     Ext.IO.SaveFile(FILE, Ext.Json.Stringify(opts))
 end
 
@@ -38,9 +38,20 @@ function Portraits.crashed()
 end
 
 function Portraits.set(on)
-    opts = { off = not on or nil }
+    opts = { off = not on or nil, noHats = opts.noHats }
     saveOpts()
     Net.Portrait:SendToServer({ op = "on", on = on })
+end
+
+function Portraits.hats()
+    return not opts.noHats
+end
+
+function Portraits.setHats(on)
+    opts.noHats = not on or nil
+    saveOpts()
+    -- draws everyone again
+    Net.Portrait:SendToServer({ op = "on", on = not opts.off })
 end
 
 local function preset(matType, presetId)
@@ -201,7 +212,7 @@ end
 
 local function dressSlot(task, slotName)
     local piece = task.eq[slotName]
-    local extra = painted[piece.item] or {}
+    local extra = task.plain and {} or painted[piece.item] or {}
     local colors = piece.dye and Colors.params(piece.dye) or next(extra) and Colors.natural(piece.tpl) or nil
     for paramName, value in pairs(extra) do colors[paramName] = value end
     if not dressStandIn(slotName, piece.tpl, colors) then return end
@@ -350,7 +361,7 @@ local function request(task)
             if slots[i].Slot == "Hair" then table.remove(slots, i) end
         end
     end
-    if cut then slots[#slots + 1] = { Slot = cut.Slot, Visual = cut.Guid, field_8 = cut.AttachBone } end
+    if cut and not opts.noHats then slots[#slots + 1] = { Slot = cut.Slot, Visual = cut.Guid, field_8 = cut.AttachBone } end
 
     local equipment = {}
     for _, slotName in ipairs(task.dressed) do equipment[#equipment + 1] = "TT_PORTRAIT_" .. slotName end
@@ -440,6 +451,19 @@ local function encode(bytes)
     return padding == 0 and encoded or encoded:sub(1, #encoded - padding) .. ("="):rep(padding)
 end
 
+-- For some people a dyed chest piece turns the whole picture black, and hiding the chest brings it
+-- back. So first without colours, then without the chest.
+local function simpler(task)
+    if task.plain and not task.eq.Breast then return end
+    local again = { char = task.char, sig = task.sig, plain = true, eq = {} }
+    for slotName, piece in pairs(task.eq) do
+        if not task.plain or slotName ~= "Breast" then
+            again.eq[slotName] = { tpl = piece.tpl, item = piece.item, slot = piece.slot }
+        end
+    end
+    return again
+end
+
 Ext.Entity.OnCreateDeferred("ClientCharacterIconResult", function(entity)
     local task = job
     if not task or task.asked ~= true then return end
@@ -448,9 +472,14 @@ Ext.Entity.OnCreateDeferred("ClientCharacterIconResult", function(entity)
     local byte1, byte2, byte3, byte4 = icon:byte(5, 8)
     if icon:sub(1, 4) == "RIFF" and byte4 then
         local size = byte1 + byte2 * 256 + byte3 * 65536 + byte4 * 16777216 + 8
-        -- all black is a few hundred bytes, a real portrait 7000 or more
-        local black = size < 2000
+        -- all black is a few hundred bytes, the darkest real one so far was 4000
+        local black = size < 3000
+        local again = black and simpler(task)
+        if again then
+            table.insert(queue, 1, again)
+        end
         Ext.Timer.WaitFor(30, function()
+            if again then return end
             if black then return Net.Portrait:SendToServer({ op = "black", char = task.char, sig = task.sig }) end
             Net.Portrait:SendToServer({ op = "icon", char = task.char, sig = task.sig, icon = encode(icon:sub(1, size)) })
         end)
@@ -461,6 +490,7 @@ end)
 
 Net.Portrait:SetHandler(function(data)
     if type(data) ~= "table" or not data.char or type(data.eq) ~= "table" or opts.off then return end
+    if opts.noHats then data.eq.Helmet = nil end
     for i, queued in ipairs(queue) do
         if queued.char == data.char then
             queue[i] = data

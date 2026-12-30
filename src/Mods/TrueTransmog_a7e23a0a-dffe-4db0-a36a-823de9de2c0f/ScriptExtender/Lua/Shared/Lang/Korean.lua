@@ -360,4 +360,6 @@ Lang.add("Korean", {
     ["That look is made for the %s slot, so that's where it shows."] = "이 외형은 %s 슬롯용이라 그 자리에 표시됩니다.",
     ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "파티가 주운 것만 여기에 표시됩니다. True Transmog의 MCM 페이지에서 바꿀 수 있어요.",
     ["Nothing found for this slot yet."] = "이 슬롯은 아직 찾은 게 없어요.",
+    ["With my headgear on"] = "머리 장비도 보이기",
+    ["Untick this if a hat or mask makes you look bald in your portrait."] = "모자나 가면 때문에 초상화에서 대머리로 보이면 체크를 해제하세요.",
 })

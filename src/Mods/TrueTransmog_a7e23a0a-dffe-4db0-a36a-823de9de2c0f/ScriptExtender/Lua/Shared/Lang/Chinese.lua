@@ -360,4 +360,6 @@ Lang.add("Chinese", {
     ["That look is made for the %s slot, so that's where it shows."] = "这个外观是为%s栏做的，所以会显示在那里。",
     ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "这里只列出队伍已经捡到过的东西。可以在 MCM 的 True Transmog 页面里改。",
     ["Nothing found for this slot yet."] = "这个栏位还没有找到任何东西。",
+    ["With my headgear on"] = "显示我的头部装备",
+    ["Untick this if a hat or mask makes you look bald in your portrait."] = "如果帽子或面具让你在头像里看起来是光头，就取消勾选。",
 })

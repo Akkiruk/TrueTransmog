@@ -354,4 +354,6 @@ Lang.add("Turkish", {
     ["That look is made for the %s slot, so that's where it shows."] = "Bu görünüm %s yuvası için yapıldı, o yüzden orada görünür.",
     ["Only what your party has picked up is listed here. You can change that in True Transmog's MCM page."] = "Burada sadece grubunun topladıkları var. Bunu True Transmog'un MCM sayfasından değiştirebilirsin.",
     ["Nothing found for this slot yet."] = "Bu yuva için henüz bir şey bulunmadı.",
+    ["With my headgear on"] = "Başlığım da görünsün",
+    ["Untick this if a hat or mask makes you look bald in your portrait."] = "Bir şapka ya da maske seni portrede kel gösteriyorsa işareti kaldır.",
 })
