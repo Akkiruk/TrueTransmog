@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h26ea1f01g962cg53f9ga937gc1dddb46fec6" version="1">Gerçek eşyayı koruyan bir transmog. Yalnızca görünüş değişir, ekipmanın değerleri, adı ve nadirliği aynı kalır.</content>
+  <content contentuid="hfb841029g2982g5d64g98d7gda3c10e287f0" version="1">Gardırop</content>
+  <content contentuid="h163a3494g2142g576agb0d9gd1b891975278" version="1">Gardırobu aç</content>
+  <content contentuid="hbec496d0g644bg5c5fgb85fgb0b335df9259" version="1">Gardırop büyüsüyle ya da giyili bir eşyaya sağ tıklamakla aynı. Seçili karakterin için, savaş dışında açılır.</content>
+  <content contentuid="h7f0312aegbc73g5d18ga754g933fc639f28c" version="1">Büyüler</content>
+  <content contentuid="h82620b75g2451g5a56gb28cg3f9145b80e25" version="1">Gardıropta neler listelenir</content>
+  <content contentuid="h7f60206egdae8g5f47gab5dg0575f7a295ff" version="1">Gardırobu Aç</content>
+  <content contentuid="h772666b1g8812g565dgb211g43672fb37dbd" version="1">Seçili karakterin için gardırobu açar.</content>
+  <content contentuid="hd05f7886g2d09g5bbbg89adg2e7ed7b2fdb1" version="1">Gardırop kısayolu</content>
+  <content contentuid="h405f6b91gced8g517cg97e0g076522a9f305" version="1">Varsayılan olarak atanmamıştır, istersen buradan ata.</content>
+  <content contentuid="h88e66cf3g806bg5e2cgb9c2g8f41915fd46e" version="1">Gardırop büyüsünü gizle</content>
+  <content contentuid="h65d6dfc4g134fg5745g918eg5acd40144066" version="1">Gardırop'u herkesin büyü kitabından çıkarır. Yukarıdaki düğmeyle, kısayolla ya da giyili bir eşyaya sağ tıklayarak açabilirsin. Geri getirmek için işareti kaldır.</content>
+  <content contentuid="h5f0603c3gbaaag54dbgb9e2gf7237d3f259e" version="1">Görünümü Kopyala büyüsünü gizle</content>
+  <content contentuid="h742a54f5gc934g5460gb691g16c9a6d467c2" version="1">Görünümü Kopyala'yı herkesin büyü kitabından çıkarır. Onun yaptığını başka hiçbir şey yapmaz, o yüzden sadece kullanmıyorsan işaretle. Geri getirmek için işareti kaldır.</content>
+  <content contentuid="hd639ceb2g709eg512egb069g6ed0089eab53" version="1">Sadece bulduklarını göster</content>
+  <content contentuid="hfd2eb1bcg3e18g5d27gb987g18984c361a9b" version="1">Gardırop sadece grubunun topladığı görünümleri ve boyaları listeler, böylece yeni ekipman ve boya bulmak yine keyifli olur. 1.4.29'u kurduğundan beri bir grup üyesinin çantasına ya da kamp sandığına girmiş her şey, o sırada sahip oldukların ve daha önce uyguladığın her görünüm veya boya sayılır. Ondan önce sattıkların veya attıkların tekrar bulana kadar sayılmaz. Kendi renk karışımların, kayıtlı kıyafetlerin ve Görünümü Kopyala çalışmaya devam eder. Her şeyi yeniden görmek için işareti kaldır.</content>
+</contentList>

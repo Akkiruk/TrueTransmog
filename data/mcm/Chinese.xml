@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h26ea1f01g962cg53f9ga937gc1dddb46fec6" version="1">保留真实物品的幻化。只改变外观，装备的属性、名称和稀有度都不变。</content>
+  <content contentuid="hfb841029g2982g5d64g98d7gda3c10e287f0" version="1">衣橱</content>
+  <content contentuid="h163a3494g2142g576agb0d9gd1b891975278" version="1">打开衣橱</content>
+  <content contentuid="hbec496d0g644bg5c5fgb85fgb0b335df9259" version="1">和衣橱法术或右键点击身上的装备效果相同。会为你选中的角色打开，仅限非战斗时。</content>
+  <content contentuid="h7f0312aegbc73g5d18ga754g933fc639f28c" version="1">法术</content>
+  <content contentuid="h82620b75g2451g5a56gb28cg3f9145b80e25" version="1">衣橱里显示什么</content>
+  <content contentuid="h7f60206egdae8g5f47gab5dg0575f7a295ff" version="1">打开衣橱</content>
+  <content contentuid="h772666b1g8812g565dgb211g43672fb37dbd" version="1">为你选中的角色打开衣橱。</content>
+  <content contentuid="hd05f7886g2d09g5bbbg89adg2e7ed7b2fdb1" version="1">衣橱快捷键</content>
+  <content contentuid="h405f6b91gced8g517cg97e0g076522a9f305" version="1">默认没有绑定，需要的话在这里设置。</content>
+  <content contentuid="h88e66cf3g806bg5e2cgb9c2g8f41915fd46e" version="1">隐藏衣橱法术</content>
+  <content contentuid="h65d6dfc4g134fg5745g918eg5acd40144066" version="1">把衣橱法术从所有人的法术书里移除。可以用上面的按钮、快捷键，或右键点击身上的装备来打开衣橱。取消勾选即可恢复。</content>
+  <content contentuid="h5f0603c3gbaaag54dbgb9e2gf7237d3f259e" version="1">隐藏复制外观法术</content>
+  <content contentuid="h742a54f5gc934g5460gb691g16c9a6d467c2" version="1">把复制外观从所有人的法术书里移除。没有别的东西能代替它，所以只有用不到时才勾选。取消勾选即可恢复。</content>
+  <content contentuid="hd639ceb2g709eg512egb069g6ed0089eab53" version="1">只显示找到过的</content>
+  <content contentuid="hfd2eb1bcg3e18g5d27gb987g18984c361a9b" version="1">衣橱只列出队伍捡到过的外观和染料，这样新装备和新染料找到时还是有惊喜。从你安装1.4.29开始，进过队员背包或营地箱子的东西都算，再加上当时已有的，以及你已经用过的外观和染料。在那之前卖掉或丢掉的不算，要再找到一次才行。你自己调的颜色、保存的套装和复制外观都照常可用。取消勾选即可重新显示全部。</content>
+</contentList>

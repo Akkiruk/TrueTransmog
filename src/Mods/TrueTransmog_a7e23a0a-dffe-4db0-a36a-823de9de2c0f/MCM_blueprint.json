@@ -16,7 +16,11 @@
                             "Id": "open_wardrobe",
                             "Name": "Open Wardrobe",
                             "Type": "event_button",
-                            "Description": "Opens the wardrobe for your selected character."
+                            "Description": "Opens the wardrobe for your selected character.",
+                            "Handles": {
+                                "NameHandle": "h7f60206egdae8g5f47gab5dg0575f7a295ff",
+                                "DescriptionHandle": "h772666b1g8812g565dgb211g43672fb37dbd"
+                            }
                         },
                         {
                             "Id": "key_open_wardrobe",
@@ -31,9 +35,17 @@
                             "Description": "Unbound by default, set one here if you want it.",
                             "Options": {
                                 "BlockIfLevelNotStarted": true
+                            },
+                            "Handles": {
+                                "NameHandle": "hd05f7886g2d09g5bbbg89adg2e7ed7b2fdb1",
+                                "DescriptionHandle": "h405f6b91gced8g517cg97e0g076522a9f305"
                             }
                         }
-                    ]
+                    ],
+                    "Handles": {
+                        "NameHandle": "h163a3494g2142g576agb0d9gd1b891975278",
+                        "DescriptionHandle": "hbec496d0g644bg5c5fgb85fgb0b335df9259"
+                    }
                 },
                 {
                     "SectionId": "spells",
@@ -44,16 +56,27 @@
                             "Name": "Hide the Wardrobe spell",
                             "Type": "checkbox",
                             "Default": false,
-                            "Description": "Takes Wardrobe out of everyone's spellbook. Open it from the button above, the hotkey or by right-clicking worn gear. Untick to get it back."
+                            "Description": "Takes Wardrobe out of everyone's spellbook. Open it from the button above, the hotkey or by right-clicking worn gear. Untick to get it back.",
+                            "Handles": {
+                                "NameHandle": "h88e66cf3g806bg5e2cgb9c2g8f41915fd46e",
+                                "DescriptionHandle": "h65d6dfc4g134fg5745g918eg5acd40144066"
+                            }
                         },
                         {
                             "Id": "hide_copy_spell",
                             "Name": "Hide the Copy Look spell",
                             "Type": "checkbox",
                             "Default": false,
-                            "Description": "Takes Copy Look out of everyone's spellbook. Nothing else does what it does, so only tick this if you don't use it. Untick to get it back."
+                            "Description": "Takes Copy Look out of everyone's spellbook. Nothing else does what it does, so only tick this if you don't use it. Untick to get it back.",
+                            "Handles": {
+                                "NameHandle": "h5f0603c3gbaaag54dbgb9e2gf7237d3f259e",
+                                "DescriptionHandle": "h742a54f5gc934g5460gb691g16c9a6d467c2"
+                            }
                         }
-                    ]
+                    ],
+                    "Handles": {
+                        "NameHandle": "h7f0312aegbc73g5d18ga754g933fc639f28c"
+                    }
                 },
                 {
                     "SectionId": "found",
@@ -64,11 +87,24 @@
                             "Name": "Only show what you've found",
                             "Type": "checkbox",
                             "Default": false,
-                            "Description": "The wardrobe only lists looks and dyes your party has picked up, so new gear and dyes still feel like a find. Counts anything that's been in a party member's bags or a camp chest since you installed 1.4.29, plus what you had then and any look or dye you already put on. Stuff you sold or dropped before that doesn't count until you find it again. Your own colour mixes, saved outfits and Copy Look all still work. Untick to see everything again."
+                            "Description": "The wardrobe only lists looks and dyes your party has picked up, so new gear and dyes still feel like a find. Counts anything that's been in a party member's bags or a camp chest since you installed 1.4.29, plus what you had then and any look or dye you already put on. Stuff you sold or dropped before that doesn't count until you find it again. Your own colour mixes, saved outfits and Copy Look all still work. Untick to see everything again.",
+                            "Handles": {
+                                "NameHandle": "hd639ceb2g709eg512egb069g6ed0089eab53",
+                                "DescriptionHandle": "hfd2eb1bcg3e18g5d27gb987g18984c361a9b"
+                            }
                         }
-                    ]
+                    ],
+                    "Handles": {
+                        "NameHandle": "h82620b75g2451g5a56gb28cg3f9145b80e25"
+                    }
                 }
-            ]
+            ],
+            "Handles": {
+                "NameHandle": "hfb841029g2982g5d64g98d7gda3c10e287f0"
+            }
         }
-    ]
+    ],
+    "Handles": {
+        "DescriptionHandle": "h26ea1f01g962cg53f9ga937gc1dddb46fec6"
+    }
 }

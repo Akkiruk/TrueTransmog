@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h26ea1f01g962cg53f9ga937gc1dddb46fec6" version="1">Transfiguración que conserva el objeto real. Solo cambia el aspecto, tu equipo mantiene sus atributos, su nombre y su rareza.</content>
+  <content contentuid="hfb841029g2982g5d64g98d7gda3c10e287f0" version="1">Guardarropa</content>
+  <content contentuid="h163a3494g2142g576agb0d9gd1b891975278" version="1">Abrir el guardarropa</content>
+  <content contentuid="hbec496d0g644bg5c5fgb85fgb0b335df9259" version="1">Lo mismo que el conjuro Guardarropa o que hacer clic derecho en el equipo puesto. Se abre para el personaje que tengas seleccionado, fuera de combate.</content>
+  <content contentuid="h7f0312aegbc73g5d18ga754g933fc639f28c" version="1">Conjuros</content>
+  <content contentuid="h82620b75g2451g5a56gb28cg3f9145b80e25" version="1">Lo que muestra el guardarropa</content>
+  <content contentuid="h7f60206egdae8g5f47gab5dg0575f7a295ff" version="1">Abrir guardarropa</content>
+  <content contentuid="h772666b1g8812g565dgb211g43672fb37dbd" version="1">Abre el guardarropa del personaje seleccionado.</content>
+  <content contentuid="hd05f7886g2d09g5bbbg89adg2e7ed7b2fdb1" version="1">Tecla del guardarropa</content>
+  <content contentuid="h405f6b91gced8g517cg97e0g076522a9f305" version="1">Por defecto no tiene ninguna, elige una aquí si la quieres.</content>
+  <content contentuid="h88e66cf3g806bg5e2cgb9c2g8f41915fd46e" version="1">Ocultar el conjuro Guardarropa</content>
+  <content contentuid="h65d6dfc4g134fg5745g918eg5acd40144066" version="1">Quita Guardarropa del libro de conjuros de todos. Ábrelo con el botón de arriba, con la tecla o haciendo clic derecho en el equipo puesto. Desmárcalo para recuperarlo.</content>
+  <content contentuid="h5f0603c3gbaaag54dbgb9e2gf7237d3f259e" version="1">Ocultar el conjuro Copiar aspecto</content>
+  <content contentuid="h742a54f5gc934g5460gb691g16c9a6d467c2" version="1">Quita Copiar aspecto del libro de conjuros de todos. No hay nada más que haga lo mismo, así que márcalo solo si no lo usas. Desmárcalo para recuperarlo.</content>
+  <content contentuid="hd639ceb2g709eg512egb069g6ed0089eab53" version="1">Mostrar solo lo que has encontrado</content>
+  <content contentuid="hfd2eb1bcg3e18g5d27gb987g18984c361a9b" version="1">El guardarropa solo muestra los aspectos y tintes que tu grupo ha recogido, así el equipo y los tintes nuevos siguen haciendo ilusión. Cuenta todo lo que haya pasado por las bolsas de alguien del grupo o por un cofre del campamento desde que instalaste la 1.4.29, además de lo que ya tenías entonces y de cualquier aspecto o tinte que ya hayas puesto. Lo que vendiste o tiraste antes de eso no cuenta hasta que lo encuentres otra vez. Tus mezclas de color, los conjuntos guardados y Copiar aspecto siguen funcionando. Desmárcalo para volver a verlo todo.</content>
+</contentList>

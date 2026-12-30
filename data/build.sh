@@ -21,6 +21,15 @@ for f in "$here"/loca/*.xml; do
     mkdir -p "$src/Localization/$lang"
     "$divine" -g bg3 -a convert-loca -s "$(w "$f")" -d "$(w "$src/Localization/$lang/TrueTransmog.loca")"
 done
+# Latin American Spanish is a language of its own in the game
+mkdir -p "$src/Localization/LatinSpanish"
+cp "$src/Localization/Spanish/TrueTransmog.loca" "$src/Localization/LatinSpanish/"
+# the MCM page, from tools/translate.py
+for f in "$here"/mcm/*.xml; do
+    lang="$(basename "$f" .xml)"
+    mkdir -p "$src/Localization/$lang"
+    "$divine" -g bg3 -a convert-loca -s "$(w "$f")" -d "$(w "$src/Localization/$lang/TrueTransmogMCM.loca")"
+done
 # the story-safe copies of vanilla looks, made by clones.py
 "$divine" -g bg3 -a convert-resource -s "$(w "$here/_merged.lsx")" -d "$(w "$src/Public/$mod/RootTemplates/_merged.lsf")"
 # what portraits get drawn with, see Client/Portrait.lua
