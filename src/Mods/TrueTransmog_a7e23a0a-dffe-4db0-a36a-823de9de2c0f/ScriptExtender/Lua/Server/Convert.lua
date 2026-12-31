@@ -267,7 +267,7 @@ end
 
 -- Transmogrification Lite made a new one mid-game, let it finish its own setup first
 local fresh = {}
-pcall(Ext.Osiris.RegisterListener, "DB_WW_TL_TransmogrificationStatsSources", 2, "after", function(source, transmog)
+local function onNewTransmog(source, transmog)
     transmog = uid(transmog)
     if not transmog or not Convert.loaded then return end
     fresh[transmog] = true
@@ -277,7 +277,12 @@ pcall(Ext.Osiris.RegisterListener, "DB_WW_TL_TransmogrificationStatsSources", 2,
         fresh = {}
         Convert.run(batch)
     end)
-end)
+end
+
+-- without the mod the database is missing and the console prints an error on every load
+if tlLoaded() then
+    Ext.Osiris.RegisterListener("DB_WW_TL_TransmogrificationStatsSources", 2, "after", onNewTransmog)
+end
 
 Ext.Osiris.RegisterListener("CombatEnded", 1, "after", function()
     if Convert.waiting then Ext.Timer.WaitFor(1000, function() Convert.run() end) end
