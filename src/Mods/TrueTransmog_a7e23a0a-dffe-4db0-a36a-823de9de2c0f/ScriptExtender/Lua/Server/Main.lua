@@ -28,11 +28,14 @@ end
 local HIDE_SETTING = { [SPELLS.copy] = "hide_copy_spell", [SPELLS.wardrobe] = "hide_wardrobe_spell" }
 
 -- AddSpell sticks in the save, so this only does anything once per character.
--- Summons join the party too and used to get them, take those back off.
+-- Summons and followers (Us on the nautiloid) join the party too and used to get them, take those back off.
+local function isGuest(charGuid)
+    return Osi.IsSummon(charGuid) == 1 or Osi.IsPartyFollower(charGuid) == 1
+end
+
 local function grantSpells(charGuid)
-    local summon = Osi.IsSummon(charGuid) == 1
     for _, spellId in ipairs({ SPELLS.copy, SPELLS.wardrobe }) do
-        local wanted = not summon and not (MCM and MCM.Get(HIDE_SETTING[spellId]) == true)
+        local wanted = not isGuest(charGuid) and not (MCM and MCM.Get(HIDE_SETTING[spellId]) == true)
         local hasSpell = Osi.HasSpell(charGuid, spellId) == 1
         if hasSpell and not wanted then Osi.RemoveSpell(charGuid, spellId, 1)
         elseif wanted and not hasSpell then Osi.AddSpell(charGuid, spellId, 0, 0) end
@@ -154,7 +157,7 @@ Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function(level, 
         -- summons are back in the party by now
         for _, dbRow in pairs(Osi.DB_PartyMembers:Get(nil) or {}) do
             local charGuid = uid(dbRow[1])
-            if charGuid and Osi.IsSummon(charGuid) == 1 then grantSpells(charGuid) end
+            if charGuid and isGuest(charGuid) then grantSpells(charGuid) end
         end
         pcall(Looks.dump)
         -- before anything gets copied again
