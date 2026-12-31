@@ -1605,19 +1605,16 @@ local function follow()
         wardrobe.following = nil
         return
     end
-    local found, count = nil, 0
-    for _, entity in pairs(Ext.Entity.GetAllEntitiesWithComponent("ClientControl")) do
-        count = count + 1
-        found = entity.Uuid and entity.Uuid.EntityUuid
-    end
-    if count == 1 and found ~= wardrobe.sel and not wardrobe.waiting and not wardrobe.edit then
+    Net.Current:RequestToServer({}, function(data)
+        local found = data.char
+        if not found or found == wardrobe.sel or wardrobe.waiting or wardrobe.edit or not wardrobe.win.Open then return end
         if wardrobe.sel then
             for _, member in ipairs(wardrobe.chars or {}) do
                 if member.char == found and found ~= wardrobe.char then wardrobe.show(found) end
             end
         end
         wardrobe.sel = found
-    end
+    end)
     Ext.Timer.WaitFor(600, follow)
 end
 

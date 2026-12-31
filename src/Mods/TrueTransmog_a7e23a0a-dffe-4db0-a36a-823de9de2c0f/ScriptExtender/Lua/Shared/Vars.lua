@@ -23,7 +23,7 @@ Ext.Vars.RegisterModVariable(ModuleUUID, "TrueTransmog_NoGlow", serverOnly)
 Ext.Vars.RegisterModVariable(ModuleUUID, "TrueTransmog_Found", serverOnly)
 
 Net = {}
-for _, channelName in ipairs({ "Names", "Wardrobe", "Apply", "Restore", "Open", "Dye", "Outfits", "Preview", "Fx", "Export", "Portrait", "Colors", "Lang", "Glow" }) do
+for _, channelName in ipairs({ "Names", "Wardrobe", "Apply", "Restore", "Open", "Dye", "Outfits", "Preview", "Fx", "Export", "Portrait", "Colors", "Lang", "Glow", "Current" }) do
     Net[channelName] = Ext.Net.CreateChannel(ModuleUUID, "TrueTransmog_" .. channelName)
 end
 Lang.hello(Net.Lang)

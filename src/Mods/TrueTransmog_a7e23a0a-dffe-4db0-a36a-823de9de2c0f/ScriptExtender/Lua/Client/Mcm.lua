@@ -2,12 +2,15 @@
 -- MCM only hands out its table after every mod has booted, so we wait for the session.
 
 local function openForSelected()
-    local selected = Ext.Entity.GetAllEntitiesWithComponent("ClientControl")[1]
-    if not selected or not selected.Uuid then return end
-    -- same rule as the spell, no changing clothes mid fight
-    local participant = selected.CombatParticipant
-    if participant and participant.CombatHandle ~= nil then return end
-    OpenWardrobe(selected.Uuid.EntityUuid)
+    -- in multiplayer everybody's selected character has ClientControl here, only the host knows whose is whose
+    Net.Current:RequestToServer({}, function(data)
+        local selected = data.char and Ext.Entity.Get(data.char)
+        if not selected then return end
+        -- same rule as the spell, no changing clothes mid fight
+        local participant = selected.CombatParticipant
+        if participant and participant.CombatHandle ~= nil then return end
+        OpenWardrobe(data.char)
+    end)
 end
 
 Ext.Events.SessionLoaded:Subscribe(function()

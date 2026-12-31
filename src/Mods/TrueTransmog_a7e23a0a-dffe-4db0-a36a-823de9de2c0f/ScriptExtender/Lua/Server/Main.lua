@@ -469,6 +469,10 @@ local function readState(charGuid, userId)
         glows = Fx.glows(charGuid) }
 end
 
+onRequest(Net.Current, function(_, userId)
+    return { char = uid(Osi.GetCurrentCharacter(userId)) }
+end)
+
 onRequest(Net.Wardrobe, function(data, userId)
     local charGuid = uid(data.char)
     if not canUse(userId, charGuid) then return { error = LU(userId, "not your character") } end
